@@ -3,12 +3,14 @@ package org.example.drinkapi.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Setter
 @Getter
+@NoArgsConstructor
 @Entity
-@Table(name = "DrinkIngredients")
+@Table(name = "drink_ingredients")
 public class DrinkIngredient {
 
     @Id

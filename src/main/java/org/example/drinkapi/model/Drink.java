@@ -13,7 +13,7 @@ import java.util.List;
 @Getter
 @Entity
 @NoArgsConstructor
-@Table(name = "Drinks")
+@Table(name = "drinks")
 @JsonPropertyOrder({ "id", "name", "categories", "sweetnessScore", "drinkIngredients", "instructions" })
 public class Drink {
 
@@ -24,7 +24,7 @@ public class Drink {
 
     private String name;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(columnDefinition = "text")
     private String instructions;
 
     @Column(name = "sweetness_score")
@@ -35,7 +35,7 @@ public class Drink {
 
     @ManyToMany
     @JoinTable(
-            name = "DrinkCategories",
+            name = "drink_categories",
             joinColumns = @JoinColumn(name = "drink_id"),
             inverseJoinColumns = @JoinColumn(name = "category_id")
     )
