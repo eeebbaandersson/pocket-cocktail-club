@@ -9,7 +9,9 @@ CREATE TABLE drinks (
                         drink_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                         name VARCHAR(255) NOT NULL,
                         instructions TEXT,
-                        sweetness_score INT
+                        sweetness_score INT,
+                        spirit_forward_score INT
+
 );
 
 
