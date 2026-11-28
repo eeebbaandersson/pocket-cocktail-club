@@ -12,7 +12,6 @@ import java.util.Optional;
 @Repository
 public interface DrinkRepository extends JpaRepository<Drink, Integer> {
 
-
     List<Drink> findByNameContainingIgnoreCase(String name);
 
     List<Drink> findByCategoriesNameIgnoreCase(String categoryName);
@@ -21,7 +20,9 @@ public interface DrinkRepository extends JpaRepository<Drink, Integer> {
 
     List<Drink> findByDrinkIngredientsIngredientNameIgnoreCase(String ingredientName);
 
-    List<Drink> findBySweetnessScoreAndDrinkIngredientsIngredientNameInIgnoreCase(int sweetness, List<String> ingredientNames);
+    List<Drink> findBySweetnessScoreAndDrinkIngredientsIngredientNameInIgnoreCase(Integer sweetness, List<String> ingredientNames);
+
+    List<Drink> findBySpiritForwardScore(Integer spiritForwardScore);
 
     @Query(value = "SELECT * FROM Drinks ORDER BY RANDOM() LIMIT 1", nativeQuery = true)
     Optional<Drink> findByRandomDrink();
@@ -29,7 +30,7 @@ public interface DrinkRepository extends JpaRepository<Drink, Integer> {
 
     @Query("SELECT d FROM Drink d " +
     "JOIN d.drinkIngredients di " +
-    "WHERE lOWER(di.ingredient.name) IN :names " +
+    "WHERE LOWER(di.ingredient.name) IN :names " +
     "GROUP BY d.id " +
     "HAVING COUNT(DISTINCT (LOWER(di.ingredient.name))) = :count")
     List<Drink> findByAllIngredients(@Param("names") List<String> names, @Param("count") long count);
