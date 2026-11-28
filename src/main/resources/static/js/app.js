@@ -1,6 +1,7 @@
 let allDrinks = [];
 let currentSelectedSpirit = null;
 let currentSweetnessValue = 0;
+let currentSpiritForwardValue = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
     const searchInput = document.getElementById('searchInput');
@@ -11,8 +12,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const spiritButtons = document.querySelectorAll('.spirit-btn');
     const slider = document.getElementById('sweetnessSlider');
-    const sortSelect = document.getElementById('sortSelect');
 
+    const spiritForwardContainer = document.querySelector('.spirit-forward-container');
+    const spiritForwardSlider = document.getElementById('spiritForwardSlider');
+    const spiritForwardValueEl = document.getElementById('spiritForwardValue');
+
+    const sortSelect = document.getElementById('sortSelect');
     const backToTopBtn = document.getElementById('backToTopBtn');
 
     await loadAllDrinks();
@@ -24,19 +29,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     if (searchBtn) {
         searchBtn.addEventListener('click', handleSearch);
-    }
-
-    if (slider) {
-        currentSweetnessValue = slider.value;
-        const sweetnessValueEl = document.getElementById('sweetnessValue');
-        if (sweetnessValueEl) sweetnessValueEl.textContent = currentSweetnessValue;
-
-
-        slider.addEventListener('input', function () {
-            currentSweetnessValue = this.value;
-            if (sweetnessValueEl) sweetnessValueEl.textContent = currentSweetnessValue;
-            updateButtonCounter();
-        });
     }
 
     spiritButtons.forEach(button => {
@@ -54,6 +46,28 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     });
 
+    if (slider) {
+        currentSweetnessValue = slider.value;
+        const sweetnessValueEl = document.getElementById('sweetnessValue');
+        if (sweetnessValueEl) sweetnessValueEl.textContent = currentSweetnessValue;
+
+
+        slider.addEventListener('input', function () {
+            currentSweetnessValue = this.value;
+            if (sweetnessValueEl) sweetnessValueEl.textContent = currentSweetnessValue;
+            updateButtonCounter();
+        });
+    }
+
+    if (spiritForwardSlider) {
+        spiritForwardSlider.addEventListener('input', function () {
+            currentSpiritForwardValue = Number(this.value);
+            if (spiritForwardContainer) spiritForwardContainer.dataset.active = 'true';
+            if (spiritForwardValueEl) spiritForwardValueEl.textContent = currentSpiritForwardValue;
+            updateButtonCounter();
+        });
+    }
+
     if (resetFilterButton) {
         resetFilterButton.addEventListener('click', handleResetFilter);
     }
@@ -64,9 +78,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     if (showResultButton) {
-        showResultButton.addEventListener('click', () => {
-            if (currentSelectedSpirit) {
-                const matches = getFilteredMatches();
+        showResultButton.addEventListener('click', async () => {
+            if (currentSelectedSpirit || currentSpiritForwardValue !== null) {
+                let matches = getFilteredMatches();
+
+                if (!currentSelectedSpirit && currentSpiritForwardValue !== null) {
+                    try {
+                        const res = await fetch(`/api/drinks/spirit-forward?spiritForwardScore=${currentSpiritForwardValue}`);
+                        if (res.ok) matches = await res.json();
+                    } catch (err) {
+                        console.error("Failed to fetch spirit-forward drinks:", err);
+                    }
+                }
+
                 clearCategorySelection();
                 renderDrinkGrid(matches);
                 scrollToResults();
@@ -188,33 +212,46 @@ function handleSearch() {
 }
 
 function getFilteredMatches() {
-    if (!currentSelectedSpirit) return allDrinks;
+    const hasSpirit = Boolean(currentSelectedSpirit);
+    const hasSpiritForward = currentSpiritForwardValue !== null;
+
+    if (!hasSpirit && !hasSpiritForward) return [];
 
     return allDrinks.filter(drink => {
-        let searchTerms = [];
-        const selected = currentSelectedSpirit.toLowerCase();
+        let matches = true;
 
-        if (selected === "whiskey") {
-            searchTerms = ["whiskey", "bourbon", "rye", "scotch", "rye whiskey", "scottish whiskey", "single malt scottish whiskey"];
-        } else if (selected === "rum") {
-            searchTerms = ["white rum", "dark rum", "rum"];
-        } else if (selected === "coffee") {
-            searchTerms = ["espresso", "cold-brew", "coffee"];
-        } else if (selected === "liqueur") {
-            searchTerms = ["liqueur", "liqueur 43", "amaretto", "limoncello"];
-        } else if (selected === "bitter") {
-            searchTerms = ["aperol", "campari"];
-        } else {
-            searchTerms = [selected];
+        if (hasSpirit) {
+            let searchTerms = [];
+            const selected = currentSelectedSpirit.toLowerCase();
+
+            if (selected === "whiskey") {
+                searchTerms = ["whiskey", "bourbon", "rye", "scotch", "rye whiskey", "scottish whiskey", "single malt scottish whiskey"];
+            } else if (selected === "rum") {
+                searchTerms = ["white rum", "dark rum", "rum"];
+            } else if (selected === "coffee") {
+                searchTerms = ["espresso", "cold-brew", "coffee"];
+            } else if (selected === "liqueur") {
+                searchTerms = ["liqueur", "liqueur 43", "amaretto", "limoncello"];
+            } else if (selected === "bitter") {
+                searchTerms = ["aperol", "campari"];
+            } else {
+                searchTerms = [selected];
+            }
+
+            const spiritMatch = drink.ingredients.some(ing => {
+                const ingName = ing.name.toLowerCase();
+                return searchTerms.some(term => new RegExp(`\\b${term}\\b`, 'i').test(ingName));
+            });
+
+            const sweetnessMatch = Number(drink.sweetnessScore) === Number(currentSweetnessValue);
+            matches = matches && spiritMatch && sweetnessMatch;
         }
 
-        const spiritMatch = drink.ingredients.some(ing => {
-            const ingName = ing.name.toLowerCase();
-            return searchTerms.some(term => new RegExp(`\\b${term}\\b`, 'i').test(ingName));
-        });
+        if (hasSpiritForward) {
+            matches = matches && Number(drink.spiritForwardScore) === Number(currentSpiritForwardValue);
+        }
 
-        const sweetnessMatch = Number(drink.sweetnessScore) === Number(currentSweetnessValue);
-        return spiritMatch && sweetnessMatch;
+        return matches;
     });
 }
 
@@ -232,6 +269,10 @@ function handleResetFilter() {
     const slider = document.getElementById('sweetnessSlider');
     const sweetnessValueEl = document.getElementById('sweetnessValue');
 
+    const spiritForwardContainer = document.querySelector('.spirit-forward-container');
+    const spiritForwardSlider = document.getElementById('spiritForwardSlider');
+    const spiritForwardValueEl = document.getElementById('spiritForwardValue');
+
     if (slider) {
         slider.value = 0;
     }
@@ -240,6 +281,11 @@ function handleResetFilter() {
     if (sweetnessValueEl) {
         sweetnessValueEl.textContent = '0';
     }
+
+    currentSpiritForwardValue = null;
+    if (spiritForwardContainer) spiritForwardContainer.dataset.active = 'false';
+    if (spiritForwardSlider) spiritForwardSlider.value = 3;
+    if (spiritForwardValueEl) spiritForwardValueEl.textContent = '–';
 
     currentDisplayedDrinks = [...allDrinks];
     currentResultsTitle = 'Recipes';
@@ -266,8 +312,10 @@ function renderDrinkGrid(drinks, customTitle = null) {
     currentDisplayedDrinks = [...drinks];
     currentResultsTitle = customTitle ?? (
         currentSelectedSpirit
-            ? `${currentSelectedSpirit.toUpperCase()} • Sweetness ${currentSweetnessValue}`
-            : 'Recipes'
+            ? `${currentSelectedSpirit.toUpperCase()} • Sweetness ${currentSweetnessValue}${currentSpiritForwardValue !== null ? ` • Spirit-Forward ${currentSpiritForwardValue}` : ''}`
+            : currentSpiritForwardValue !== null
+                ? `Spirit-Forward ${currentSpiritForwardValue}`
+                : 'Recipes'
     );
     const grid = document.getElementById('drinkDisplay');
     const resultsText = document.getElementById('resultsText');
@@ -385,7 +433,7 @@ function updateButtonCounter() {
     const showResultButton = document.getElementById('showResultsButton');
     if (!showResultButton || !allDrinks || allDrinks.length === 0) return;
 
-    if (!currentSelectedSpirit) {
+    if (!currentSelectedSpirit && currentSpiritForwardValue === null) {
         showResultButton.innerText = "Show Matches";
         showResultButton.disabled = true;
         showResultButton.style.opacity = "0.5";

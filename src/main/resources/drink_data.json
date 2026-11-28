@@ -20,7 +20,7 @@
     "name": "Dry Martini",
     "sweetness_score": -5,
     "spirit_forward_score": 5,
-    "categories": ["Classic"],
+    "categories": ["Classic", "Martini"],
     "ingredients": [
       {"name": "Gin", "quantity": 50, "unit": "ml", "is_alcoholic": true},
       {"name": "Dry vermouth", "quantity": 10, "unit": "ml", "is_alcoholic": true}
