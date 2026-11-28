@@ -5,7 +5,7 @@
 <img src="screenshots/app-preview.png" alt="Pocket Cocktail Club Preview" width="1000">
 </p>
 
-**Pocket Cocktail Club** is a full-stack web application built with **Java Spring Boot**, **MySQL** and **JavaScript**.
+**Pocket Cocktail Club** is a full-stack web application built with **Java Spring Boot**, **PostgreSQL** and **JavaScript**.
 
 Unsure what a "New York Sour" actually contains while standing at the bar? 
 Look it up instantly before you order. Whether you're exploring nightlife or mixing drinks at home, this application allows you to find recipes based on preferences, available ingredients, or flavor profile.
@@ -25,14 +25,14 @@ Look it up instantly before you order. Whether you're exploring nightlife or mix
 
 ## 🛠️ Tech Stack
 * **Backend –** Java 25 & Spring Boot (Spring Web, Spring Data JPA)
-* **Database –** MySQL
+* **Database –** PostgreSQL
 * **Frontend –** HTML5, CSS3 (Dark Glassmorphism UI), Vanilla JavaScript
 * **DevOps –** Docker, Docker Compose, GitHub Actions (CI/CD)
 
 ## 📋 Requirements
 
 * **Docker & Docker Desktop –** Recommended (runs the application and database in containers)
-* **Alternative (Manual Setup) –** JDK 25, MySQL Server, and Maven.
+* **Alternative (Manual Setup) –** JDK 25, PostgreSQL, and Maven.
 
 ---
 
@@ -47,7 +47,7 @@ cd pocket-cocktail-club # <-- Make sure you are inside the project folder
 
 ### 2. Launch with Docker ⚡️
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 * **Application –** http://localhost:8080
 * **Note –** Database setup and initial drink data import (from `drink_data.json`) are handled automatically.
@@ -68,12 +68,12 @@ docker pull ghcr.io/eeebbaandersson/drink-api:latest
 <details>
 <summary><b>Manual IDE Execution</b></summary>
 
-Start Database: Run only the MySQL container: 
+Start Database: Run only the database container: 
 ```bash
-docker-compose up db
+docker compose up db
 ```
 
-Configuration: Verify settings in `application.properties` (Defaults: root/root)
+Configuration: Verify settings in `application.properties` (Defaults: `postgres`/ `root` against `localhost:5432/cocktail_db`)
 
 Run Application: Launch `DrinkApiApplication` in your IDE or via terminal:
 
