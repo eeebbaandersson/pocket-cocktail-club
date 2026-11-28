@@ -1,4 +1,3 @@
-
 [
   // BITTER
 
@@ -6,6 +5,7 @@
   {
     "name": "Clover Club",
     "sweetness_score": -1,
+    "spirit_forward_score": 3,
     "categories": ["Classic"],
     "ingredients": [
       {"name": "Gin", "quantity": 45, "unit": "ml", "is_alcoholic": true},
@@ -19,6 +19,7 @@
   {
     "name": "Dry Martini",
     "sweetness_score": -5,
+    "spirit_forward_score": 5,
     "categories": ["Classic"],
     "ingredients": [
       {"name": "Gin", "quantity": 50, "unit": "ml", "is_alcoholic": true},
@@ -29,6 +30,7 @@
   {
     "name": "Eastern Standard",
     "sweetness_score": -1,
+    "spirit_forward_score": 3,
     "categories": [],
     "ingredients": [
       {"name": "Gin", "quantity": 50, "unit": "ml", "is_alcoholic": true},
@@ -42,6 +44,7 @@
   {
     "name": "Fallen Angel",
     "sweetness_score": -3,
+    "spirit_forward_score": 4,
     "categories": ["Classic"],
     "ingredients": [
       {"name": "Gin", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -54,6 +57,7 @@
   {
     "name": "French 75",
     "sweetness_score": -1,
+    "spirit_forward_score": 2,
     "categories": ["Classic"],
     "ingredients": [
       {"name": "Gin", "quantity": 30, "unit": "ml", "is_alcoholic": true},
@@ -66,6 +70,7 @@
   {
     "name": "Gin Basil Smash",
     "sweetness_score": -1,
+    "spirit_forward_score": 4,
     "categories": ["Modern"],
     "ingredients": [
       {"name": "Gin", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -78,6 +83,7 @@
   {
     "name": "Gin Gin Mule",
     "sweetness_score": 0,
+    "spirit_forward_score": 2,
     "categories": ["Moscow Mule"],
     "ingredients": [
       {"name": "Gin", "quantity": 45, "unit": "ml", "is_alcoholic": true},
@@ -91,6 +97,7 @@
   {
     "name": "Gin Sour",
     "sweetness_score": -2,
+    "spirit_forward_score": 3,
     "categories": ["Sour"],
     "ingredients": [
       {"name": "Gin", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -103,6 +110,7 @@
   {
     "name": "Gimlet",
     "sweetness_score": -2,
+    "spirit_forward_score": 4,
     "categories": ["Classic"],
     "ingredients": [
       {"name": "Gin", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -114,6 +122,7 @@
   {
     "name": "Negroni Sour",
     "sweetness_score": -1,
+    "spirit_forward_score": 3,
     "categories": ["Sour"],
     "ingredients": [
       {"name": "Gin", "quantity": 20, "unit": "ml", "is_alcoholic": true},
@@ -122,13 +131,13 @@
       {"name": "Lemon juice", "quantity": 30, "unit": "ml", "is_alcoholic": false},
       {"name": "Syrup", "quantity": 15, "unit": "ml", "is_alcoholic": false},
       {"name": "Egg white", "quantity": 30, "unit": "ml", "is_alcoholic": false}
-
     ],
     "instructions": "Pour all ingredients in a shaker. Dry shake first to create foam, add ice and shake again to chill the drink. Strain into a coupe glass and add garnish of choice."
   },
   {
     "name": "Pegu Club",
     "sweetness_score": -1,
+    "spirit_forward_score": 4,
     "categories": ["Classic"],
     "ingredients": [
       {"name": "Gin", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -136,13 +145,13 @@
       {"name": "Lime juice", "quantity": 20, "unit": "ml", "is_alcoholic": false},
       {"name": "Angostura bitter", "quantity": 1, "unit": "dashes", "is_alcoholic": true},
       {"name": "Orange bitter", "quantity": 1, "unit": "dashes", "is_alcoholic": true}
-
     ],
     "instructions": "Pour all ingredients in a shaker with ice. Shake until well-chilled and strain into a cocktail glass of choice."
   },
   {
     "name": "Ramos Gin Fizz",
     "sweetness_score": 1,
+    "spirit_forward_score": 2,
     "categories": ["Classic"],
     "ingredients": [
       {"name": "Gin", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -152,13 +161,13 @@
       {"name": "Orange blossom water", "quantity": 30, "unit": "dashes", "is_alcoholic": false},
       {"name": "Egg white", "quantity": 30, "unit": "ml", "is_alcoholic": false},
       {"name": "Soda", "quantity": 30, "unit": "ml", "is_alcoholic": false}
-
     ],
     "instructions": "Pour all ingredients except for the soda into a shaker. Add ice and shake until well-chilled. Strain into a Collins glass and top if off with soda."
   },
   {
     "name": "Silver Fizz",
     "sweetness_score": -1,
+    "spirit_forward_score": 2,
     "categories": [],
     "ingredients": [
       {"name": "Gin", "quantity": 45, "unit": "ml", "is_alcoholic": true},
@@ -166,13 +175,13 @@
       {"name": "Lemon juice", "quantity": 20, "unit": "ml", "is_alcoholic": false},
       {"name": "Egg white", "quantity": 30, "unit": "ml", "is_alcoholic": false},
       {"name": "Soda", "quantity": 50, "unit": "ml", "is_alcoholic": false}
-
     ],
     "instructions": "Pour all ingredients except for the soda into a shaker. Dry shake first to create foam, add ice and shake again to chill the drink. Strain into a ice-filled highball glass and top it off with soda. Garnish with a lemon slice."
   },
   {
     "name": "Southside",
     "sweetness_score": -1,
+    "spirit_forward_score": 3,
     "categories": ["Classic"],
     "ingredients": [
       {"name": "Gin", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -185,6 +194,7 @@
   {
     "name": "Tom Collins",
     "sweetness_score": -1,
+    "spirit_forward_score": 2,
     "categories": ["Classic"],
     "ingredients": [
       {"name": "Gin", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -197,12 +207,12 @@
   {
     "name": "White Lady",
     "sweetness_score": -1,
+    "spirit_forward_score": 4,
     "categories": ["Classic"],
     "ingredients": [
       {"name": "Gin", "quantity": 45, "unit": "ml", "is_alcoholic": true},
       {"name": "Cointreau", "quantity": 20, "unit": "ml", "is_alcoholic": true},
       {"name": "Lemon juice", "quantity": 20, "unit": "ml", "is_alcoholic": false}
-
     ],
     "instructions": "Pour gin, cointreau and lemon juice into a shaker with ice. Shake until well-chilled and strain into a cocktail glass of choice."
   },
@@ -211,6 +221,7 @@
   {
     "name": "43 Sour",
     "sweetness_score": -2,
+    "spirit_forward_score": 2,
     "categories": ["Sour"],
     "ingredients": [
       {"name": "Liqueur 43", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -224,6 +235,7 @@
   {
     "name": "Amaretto Sour",
     "sweetness_score": -1,
+    "spirit_forward_score": 2,
     "categories": ["Sour"],
     "ingredients": [
       {"name": "Amaretto", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -236,6 +248,7 @@
   {
     "name": "Limoncello Sour",
     "sweetness_score": -1,
+    "spirit_forward_score": 2,
     "categories": ["Sour"],
     "ingredients": [
       {"name": "Limoncello", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -246,11 +259,11 @@
     "instructions": "Pour all ingredients into a shaker. Dry shake first to create foam, add ice and shake again to well-chilled. Strain into a coupe glass an garnish with a lemon slice."
   },
 
-
   // ROM
   {
     "name": "Airmail",
     "sweetness_score": 1,
+    "spirit_forward_score": 2,
     "categories": [],
     "ingredients": [
       {"name": "White rum", "quantity": 40, "unit": "ml", "is_alcoholic": true},
@@ -263,7 +276,8 @@
   {
     "name": "Cuba Libre",
     "sweetness_score": 0,
-    "categories":[],
+    "spirit_forward_score": 1,
+    "categories": [],
     "ingredients": [
       {"name": "White rum", "quantity": 60, "unit": "ml", "is_alcoholic": true},
       {"name": "Lime juice", "quantity": 15, "unit": "ml", "is_alcoholic": false},
@@ -274,6 +288,7 @@
   {
     "name": "Daiquiri",
     "sweetness_score": -2,
+    "spirit_forward_score": 3,
     "categories": ["Classic"],
     "ingredients": [
       {"name": "White rum", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -285,6 +300,7 @@
   {
     "name": "Dark and Stormy",
     "sweetness_score": 0,
+    "spirit_forward_score": 1,
     "categories": ["Moscow Mule"],
     "ingredients": [
       {"name": "Dark rum", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -296,6 +312,7 @@
   {
     "name": "Fidel Castro",
     "sweetness_score": 0,
+    "spirit_forward_score": 1,
     "categories": ["Moscow Mule"],
     "ingredients": [
       {"name": "Dark rum", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -307,6 +324,7 @@
   {
     "name": "Hotel Nacional",
     "sweetness_score": -1,
+    "spirit_forward_score": 3,
     "categories": ["Classic"],
     "ingredients": [
       {"name": "White rum", "quantity": 45, "unit": "ml", "is_alcoholic": true},
@@ -320,6 +338,7 @@
   {
     "name": "Jungle Bird",
     "sweetness_score": 0,
+    "spirit_forward_score": 3,
     "categories": ["Tropical"],
     "ingredients": [
       {"name": "Dark rum", "quantity": 45, "unit": "ml", "is_alcoholic": true},
@@ -333,12 +352,13 @@
   {
     "name": "Mojito",
     "sweetness_score": -2,
+    "spirit_forward_score": 2,
     "categories": ["Classic"],
     "ingredients": [
       {"name": "White rum", "quantity": 60, "unit": "ml", "is_alcoholic": true},
       {"name": "Lime juice", "quantity": 30, "unit": "ml", "is_alcoholic": false},
       {"name": "Syrup", "quantity": 20, "unit": "ml", "is_alcoholic": false},
-      {"name": "Fresh mint","quantity": 8,"unit": "leaves", "is_alcoholic": false},
+      {"name": "Fresh mint", "quantity": 8, "unit": "leaves", "is_alcoholic": false},
       {"name": "Soda", "quantity": 40, "unit": "ml", "is_alcoholic": false}
     ],
     "instructions": "Pour rum, lime juice and syrup into a cocktail-glass of choice. Add the mint leaves and muddle carefully. Fill up the glass with crushed ice and stir. Top it off with soda and garnish with a lime while."
@@ -346,6 +366,7 @@
   {
     "name": "Old Cuban",
     "sweetness_score": -1,
+    "spirit_forward_score": 3,
     "categories": ["Modern"],
     "ingredients": [
       {"name": "Dark rum", "quantity": 45, "unit": "ml", "is_alcoholic": true},
@@ -360,6 +381,7 @@
   {
     "name": "Piña Colada",
     "sweetness_score": 4,
+    "spirit_forward_score": 1,
     "categories": ["Tropical"],
     "ingredients": [
       {"name": "White rum", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -372,6 +394,7 @@
   {
     "name": "Rum Collins",
     "sweetness_score": -1,
+    "spirit_forward_score": 2,
     "categories": [],
     "ingredients": [
       {"name": "White rum", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -384,6 +407,7 @@
   {
     "name": "Rum Sour",
     "sweetness_score": -2,
+    "spirit_forward_score": 2,
     "categories": ["Classic", "Sour"],
     "ingredients": [
       {"name": "Dark rum", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -394,11 +418,14 @@
     ],
     "instructions": "Combine rum, lemon juice, syrup and egg white in a shaker. Dry shake first to create foam, add ice and shake again to chill the drink. Strain into a coupe glass and add a few drops of Angostura bitter."
   },
+
   // SPARKLING
+
   // TEQUILA
   {
     "name": "Mexican Mule",
     "sweetness_score": 0,
+    "spirit_forward_score": 1,
     "categories": ["Moscow Mule"],
     "ingredients": [
       {"name": "Tequila blanco", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -410,6 +437,7 @@
   {
     "name": "Siesta",
     "sweetness_score": -1,
+    "spirit_forward_score": 3,
     "categories": ["Modern"],
     "ingredients": [
       {"name": "Tequila blanco", "quantity": 45, "unit": "ml", "is_alcoholic": true},
@@ -421,12 +449,11 @@
     "instructions": "Pour all ingredients into a shaker with ice and shake until well-chilled. Strain into a chilled cocktail glass and garnish with a lime wedge."
   },
 
-
   // VODKA
-
   {
     "name": "Espresso Martini",
     "sweetness_score": 3,
+    "spirit_forward_score": 2,
     "categories": ["Martini", "Modern"],
     "ingredients": [
       {"name": "Vodka", "quantity": 40, "unit": "ml", "is_alcoholic": true},
@@ -439,6 +466,7 @@
   {
     "name": "Kamikaze",
     "sweetness_score": -4,
+    "spirit_forward_score": 3,
     "categories": [],
     "ingredients": [
       {"name": "Vodka", "quantity": 40, "unit": "ml", "is_alcoholic": true},
@@ -450,6 +478,7 @@
   {
     "name": "Lemon Drop",
     "sweetness_score": -1,
+    "spirit_forward_score": 3,
     "categories": [],
     "ingredients": [
       {"name": "Vodka", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -462,6 +491,7 @@
   {
     "name": "Moscow Mule",
     "sweetness_score": 0,
+    "spirit_forward_score": 1,
     "categories": ["Moscow Mule"],
     "ingredients": [
       {"name": "Vodka", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -472,10 +502,10 @@
   },
 
   // WHISKEY
-
   {
     "name": "Gold Rush",
     "sweetness_score": 2,
+    "spirit_forward_score": 4,
     "categories": ["Modern"],
     "ingredients": [
       {"name": "Bourbon", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -487,6 +517,7 @@
   {
     "name": "New York Sour",
     "sweetness_score": -1,
+    "spirit_forward_score": 3,
     "categories": ["Sour"],
     "ingredients": [
       {"name": "Bourbon", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -500,6 +531,7 @@
   {
     "name": "Old Fashioned",
     "sweetness_score": 2,
+    "spirit_forward_score": 4,
     "categories": ["Classic"],
     "ingredients": [
       {"name": "Bourbon", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -511,6 +543,7 @@
   {
     "name": "Penicillin",
     "sweetness_score": -2,
+    "spirit_forward_score": 4,
     "categories": ["Modern"],
     "ingredients": [
       {"name": "Scottish whiskey", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -518,13 +551,13 @@
       {"name": "Lemon juice", "quantity": 20, "unit": "ml", "is_alcoholic": false},
       {"name": "Single malt scottish whiskey", "quantity": 7.5, "unit": "ml", "is_alcoholic": true},
       {"name": "Ginger", "quantity": 3, "unit": "slices", "is_alcoholic": false}
-
     ],
     "instructions": "Muddle the ginger in a shaker and add the remaining ingredients, except for the single malt whiskey. Add ice and shake until well-chilled. Double strain into an ice-filled Old-Fashioned glass. Carefully float the single malt whiskey on top off the drink by pouring it over the back of a spoon. Garnish with a lemon slice."
   },
   {
     "name": "Rattlesnake",
     "sweetness_score": -3,
+    "spirit_forward_score": 4,
     "categories": ["Classic"],
     "ingredients": [
       {"name": "Rye Whiskey", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -539,6 +572,7 @@
   {
     "name": "Suffering Bastard",
     "sweetness_score": -2,
+    "spirit_forward_score": 2,
     "categories": ["Moscow Mule"],
     "ingredients": [
       {"name": "Bourbon", "quantity": 30, "unit": "ml", "is_alcoholic": true},
@@ -552,6 +586,7 @@
   {
     "name": "Whiskey Daisy",
     "sweetness_score": -3,
+    "spirit_forward_score": 4,
     "categories": ["Classic"],
     "ingredients": [
       {"name": "Bourbon", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -564,6 +599,7 @@
   {
     "name": "Whiskey Smash",
     "sweetness_score": -1,
+    "spirit_forward_score": 4,
     "categories": ["Classic"],
     "ingredients": [
       {"name": "Bourbon", "quantity": 60, "unit": "ml", "is_alcoholic": true},
@@ -576,6 +612,7 @@
   {
     "name": "Whiskey Sour",
     "sweetness_score": -3,
+    "spirit_forward_score": 3,
     "categories": ["Classic", "Sour"],
     "ingredients": [
       {"name": "Bourbon", "quantity": 60, "unit": "ml", "is_alcoholic": true},
