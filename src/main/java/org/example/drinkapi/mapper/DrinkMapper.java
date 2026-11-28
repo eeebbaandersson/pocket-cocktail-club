@@ -29,6 +29,7 @@ public class DrinkMapper {
         DrinkDTO dto = new DrinkDTO();
         dto.setName(drink.getName());
         dto.setSweetnessScore(drink.getSweetnessScore());
+        dto.setSpiritForwardScore(drink.getSpiritForwardScore());
         dto.setInstructions(drink.getInstructions());
 
         dto.setCategories(drink.getCategories().stream()
@@ -53,6 +54,8 @@ public class DrinkMapper {
         drink.setName(dto.getName());
         drink.setInstructions(dto.getInstructions());
         drink.setSweetnessScore(dto.getSweetnessScore());
+        drink.setSpiritForwardScore(dto.getSpiritForwardScore());
+
 
         // Handle categories
         drink.setCategories(dto.getCategoryNames().stream()
