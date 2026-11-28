@@ -23,7 +23,7 @@ public interface DrinkRepository extends JpaRepository<Drink, Integer> {
 
     List<Drink> findBySweetnessScoreAndDrinkIngredientsIngredientNameInIgnoreCase(int sweetness, List<String> ingredientNames);
 
-    @Query(value = "SELECT * FROM Drinks ORDER BY RAND() LIMIT 1", nativeQuery = true)
+    @Query(value = "SELECT * FROM Drinks ORDER BY RANDOM() LIMIT 1", nativeQuery = true)
     Optional<Drink> findByRandomDrink();
 
 

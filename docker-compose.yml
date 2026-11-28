@@ -10,7 +10,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - cocktail_db_data:/var/lib/postgresql/data
+      - cocktail_postgres_data:/var/lib/postgresql/data
 
   # Spring Boot application
   app:
@@ -27,4 +27,5 @@ services:
       - db
 
 volumes:
+  cocktail_postgres_data:
   cocktail_db_data:
