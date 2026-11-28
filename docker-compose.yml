@@ -1,26 +1,27 @@
 services:
-# Database service
+  # Database service
   db:
-    image: mysql:9.5.0
+    image: postgres:17
     container_name: cocktail-db
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: cocktail_db
+      POSTGRES_DB: cocktail_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
     ports:
-      - "3306:3306"
+      - "5432:5432"
     volumes:
-      - cocktail_db_data:/var/lib/mysql
+      - cocktail_db_data:/var/lib/postgresql/data
 
   # Spring Boot application
   app:
-    build: . # Tells Docker to use the DockerFile from the same folder
+    build: . # Tells Docker to use the Dockerfile from the same folder
     container_name: cocktail-app
     ports:
       - "8080:8080"
     environment:
-       # Variables read by application.properties
-      - DB_URL=jdbc:mysql://db:3306/cocktail_db
-      - DB_USER=root
+      # Variables read by application.properties
+      - DB_URL=jdbc:postgresql://db:5432/cocktail_db
+      - DB_USER=postgres
       - DB_PASSWORD=root
     depends_on:
       - db
