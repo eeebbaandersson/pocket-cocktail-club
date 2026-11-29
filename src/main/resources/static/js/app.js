@@ -1,6 +1,6 @@
 let allDrinks = [];
 let currentSelectedSpirit = null;
-let currentSweetnessValue = 0;
+let currentSweetnessValue = null;
 let currentSpiritForwardValue = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -11,7 +11,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const showResultButton = document.getElementById('showResultsButton');
 
     const spiritButtons = document.querySelectorAll('.spirit-btn');
+
     const slider = document.getElementById('sweetnessSlider');
+    const sweetnessContainer = document.querySelector('.sweetness-container');
+    const sweetnessValueEl = document.getElementById('sweetnessValue');
 
     const spiritForwardContainer = document.querySelector('.spirit-forward-container');
     const spiritForwardSlider = document.getElementById('spiritForwardSlider');
@@ -47,13 +50,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     if (slider) {
-        currentSweetnessValue = slider.value;
-        const sweetnessValueEl = document.getElementById('sweetnessValue');
-        if (sweetnessValueEl) sweetnessValueEl.textContent = currentSweetnessValue;
-
-
         slider.addEventListener('input', function () {
-            currentSweetnessValue = this.value;
+            currentSweetnessValue = Number(this.value);
+            if (sweetnessContainer) sweetnessContainer.dataset.active = 'true';
             if (sweetnessValueEl) sweetnessValueEl.textContent = currentSweetnessValue;
             updateButtonCounter();
         });
@@ -79,22 +78,28 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (showResultButton) {
         showResultButton.addEventListener('click', async () => {
-            if (currentSelectedSpirit || currentSpiritForwardValue !== null) {
-                let matches = getFilteredMatches();
+            const hasActiveFilter = Boolean(
+                currentSelectedSpirit ||
+                currentSweetnessValue !== null ||
+                currentSpiritForwardValue !== null
+            );
 
-                if (!currentSelectedSpirit && currentSpiritForwardValue !== null) {
-                    try {
-                        const res = await fetch(`/api/drinks/spirit-forward?spiritForwardScore=${currentSpiritForwardValue}`);
-                        if (res.ok) matches = await res.json();
-                    } catch (err) {
-                        console.error("Failed to fetch spirit-forward drinks:", err);
-                    }
+            if (!hasActiveFilter) return;
+
+            let matches = getFilteredMatches();
+
+            if (!currentSelectedSpirit && currentSweetnessValue === null && currentSpiritForwardValue !== null) {
+                try {
+                    const res = await fetch(`/api/drinks/spirit-forward?spiritForwardScore=${currentSpiritForwardValue}`);
+                    if (res.ok) matches = await res.json();
+                } catch (err) {
+                    console.error("Failed to fetch spirit-forward drinks:", err);
                 }
-
-                clearCategorySelection();
-                renderDrinkGrid(matches);
-                scrollToResults();
             }
+
+            clearCategorySelection();
+            renderDrinkGrid(matches);
+            scrollToResults();
         });
     }
 
@@ -213,9 +218,10 @@ function handleSearch() {
 
 function getFilteredMatches() {
     const hasSpirit = Boolean(currentSelectedSpirit);
+    const hasSweetness = currentSweetnessValue !== null;
     const hasSpiritForward = currentSpiritForwardValue !== null;
 
-    if (!hasSpirit && !hasSpiritForward) return [];
+    if (!hasSpirit && !hasSweetness && !hasSpiritForward) return [];
 
     return allDrinks.filter(drink => {
         let matches = true;
@@ -243,12 +249,17 @@ function getFilteredMatches() {
                 return searchTerms.some(term => new RegExp(`\\b${term}\\b`, 'i').test(ingName));
             });
 
-            const sweetnessMatch = Number(drink.sweetnessScore) === Number(currentSweetnessValue);
-            matches = matches && spiritMatch && sweetnessMatch;
+            matches = matches && spiritMatch;
+        }
+
+        if (hasSweetness) {
+            const sweetness = drink.sweetnessScore ?? drink.sweetness_score;
+            matches = matches && Number(sweetness) === Number(currentSweetnessValue);
         }
 
         if (hasSpiritForward) {
-            matches = matches && Number(drink.spiritForwardScore) === Number(currentSpiritForwardValue);
+            const spiritForward = drink.spiritForwardScore ?? drink.spirit_forward_score;
+            matches = matches && Number(spiritForward) === Number(currentSpiritForwardValue);
         }
 
         return matches;
@@ -268,19 +279,16 @@ function handleResetFilter() {
 
     const slider = document.getElementById('sweetnessSlider');
     const sweetnessValueEl = document.getElementById('sweetnessValue');
+    const sweetnessContainer = document.querySelector('.sweetness-container');
 
     const spiritForwardContainer = document.querySelector('.spirit-forward-container');
     const spiritForwardSlider = document.getElementById('spiritForwardSlider');
     const spiritForwardValueEl = document.getElementById('spiritForwardValue');
 
-    if (slider) {
-        slider.value = 0;
-    }
-    currentSweetnessValue = 0;
-
-    if (sweetnessValueEl) {
-        sweetnessValueEl.textContent = '0';
-    }
+    currentSweetnessValue = null;
+    if (slider) slider.value = 0;
+    if (sweetnessValueEl) sweetnessValueEl.textContent = '-';
+    if (sweetnessContainer) sweetnessContainer.dataset.active = 'false';
 
     currentSpiritForwardValue = null;
     if (spiritForwardContainer) spiritForwardContainer.dataset.active = 'false';
@@ -310,13 +318,14 @@ function clearCategorySelection() {
 
 function renderDrinkGrid(drinks, customTitle = null) {
     currentDisplayedDrinks = [...drinks];
-    currentResultsTitle = customTitle ?? (
-        currentSelectedSpirit
-            ? `${currentSelectedSpirit.toUpperCase()} • Sweetness ${currentSweetnessValue}${currentSpiritForwardValue !== null ? ` • Spirit-Forward ${currentSpiritForwardValue}` : ''}`
-            : currentSpiritForwardValue !== null
-                ? `Spirit-Forward ${currentSpiritForwardValue}`
-                : 'Recipes'
-    );
+    const parts = [];
+    if (currentSelectedSpirit) parts.push(currentSelectedSpirit.toUpperCase());
+    if (currentSweetnessValue !== null) parts.push(`Sweetness ${currentSweetnessValue}`);
+    if (currentSpiritForwardValue !== null) parts.push(`Spirit Forward ${currentSpiritForwardValue}`);
+
+    currentResultsTitle = customTitle ?? (parts.length > 0 ? parts.join(' • ') : 'Recipes');
+
+
     const grid = document.getElementById('drinkDisplay');
     const resultsText = document.getElementById('resultsText');
 
@@ -354,9 +363,10 @@ function renderDrinkGrid(drinks, customTitle = null) {
         
         <p class="card-ingredients">${ingredientsFormatted}</p>
         
-        <div class="tag-row">
-            <span class="sweetness-score">Sweetness: ${drink.sweetnessScore}</span>
-        </div>
+       <div class="tag-row card-scores">
+    <span class="sweetness-score">Sweetness: ${drink.sweetnessScore}</span>
+    <span class="spirit-forward-score">Spirit forward: ${drink.spiritForwardScore}</span>
+</div>
     </div>
 `;
 
@@ -433,7 +443,7 @@ function updateButtonCounter() {
     const showResultButton = document.getElementById('showResultsButton');
     if (!showResultButton || !allDrinks || allDrinks.length === 0) return;
 
-    if (!currentSelectedSpirit && currentSpiritForwardValue === null) {
+    if (!currentSelectedSpirit && currentSweetnessValue === null && currentSpiritForwardValue === null) {
         showResultButton.innerText = "Show Matches";
         showResultButton.disabled = true;
         showResultButton.style.opacity = "0.5";

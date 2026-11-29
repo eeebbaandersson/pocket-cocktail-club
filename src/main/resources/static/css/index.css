@@ -313,12 +313,6 @@ body {
     text-align: left;
 }
 
-.spirit-forward-num {
-    color: #ffffff;
-    font-weight: 700;
-    margin-left: 4px;
-}
-
 .action-buttons-group {
     display: flex;
     flex-direction: column;
@@ -628,14 +622,22 @@ body {
     margin-top: 2px;
 }
 
-.sweetness-score {
+.card-scores {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 8px;
+}
+
+.sweetness-score,
+.spirit-forward-score {
     font-size: 0.7rem;
     font-weight: 500;
     color: rgba(255, 255, 255, 0.45);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    margin-top: 8px;
 }
+
 
 /* --- FOOTER --- */
 

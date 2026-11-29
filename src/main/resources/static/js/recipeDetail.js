@@ -77,16 +77,16 @@ function renderFullRecipe(drink) {
             <h2 class="recipe-title">${formattedTitle}</h2>
             
             <div class="category-wrapper">
-                ${hasCategory
-        ? drink.categories.map(cat => `
+                ${hasCategory ? drink.categories.map(cat => `
                         <a href="index.html?category=${encodeURIComponent(cat)}" class="category-link">${cat}</a>
                       `).join('')
         : ''
     }
-            </div>
+                </div>
 
-            <div class="sweetness-wrapper" style="margin-top: 8px;">
-                <span class="sweetness-pill">Sweetness: ${drink.sweetnessScore}</span>
+            <div class="sweetness-wrapper">
+            <span class="sweetness-pill">Sweetness: ${drink.sweetnessScore}</span>
+            <span class="spirit-forward-pill">Spirit Forward: ${drink.spiritForwardScore}</span>
             </div>
         </div>
     </div>
