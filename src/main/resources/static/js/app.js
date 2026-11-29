@@ -2,6 +2,7 @@ let allDrinks = [];
 let currentSelectedSpirit = null;
 let currentSweetnessValue = null;
 let currentSpiritForwardValue = null;
+let resultOperation = 0;
 
 document.addEventListener('DOMContentLoaded', async () => {
     const searchInput = document.getElementById('searchInput');
@@ -86,16 +87,23 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (!hasActiveFilter) return;
 
+            const operation = ++resultOperation;
             let matches = getFilteredMatches();
 
-            if (!currentSelectedSpirit && currentSweetnessValue === null && currentSpiritForwardValue !== null) {
+            if (!currentSelectedSpirit &&
+                currentSweetnessValue === null &&
+                currentSpiritForwardValue !== null) {
                 try {
-                    const res = await fetch(`/api/drinks/spirit-forward?spiritForwardScore=${currentSpiritForwardValue}`);
+                    const res = await fetch(
+                        `/api/drinks/spirit-forward?spiritForwardScore=${currentSpiritForwardValue}`
+                    );
                     if (res.ok) matches = await res.json();
                 } catch (err) {
                     console.error("Failed to fetch spirit-forward drinks:", err);
                 }
             }
+
+            if (operation !== resultOperation) return;
 
             clearCategorySelection();
             renderDrinkGrid(matches);
@@ -317,6 +325,7 @@ function clearCategorySelection() {
 }
 
 function renderDrinkGrid(drinks, customTitle = null) {
+    ++resultOperation;
     currentDisplayedDrinks = [...drinks];
     const parts = [];
     if (currentSelectedSpirit) parts.push(currentSelectedSpirit.toUpperCase());

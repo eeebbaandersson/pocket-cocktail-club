@@ -13,7 +13,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.io.InputStream;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Configuration
 @Slf4j
@@ -30,24 +32,49 @@ public class DatabaseInitializer {
     @Bean
     CommandLineRunner initDatabase() {
         return args -> {
-            if (drinkRepository.count() > 0) {
-                log.info("Database already initialized, skipping import.");
-                return;
-            }
-            log.info("Database is empty. Starting import from JSON-file...");
-
             try (InputStream inputStream = getClass().getResourceAsStream("/drink_data.json")) {
-            ObjectMapper mapper = new ObjectMapper().configure(JsonParser.Feature.ALLOW_COMMENTS, true);
-            List<DrinkImportDTO> dtos = mapper.readValue(inputStream, new TypeReference<>() {});
+                ObjectMapper mapper = new ObjectMapper()
+                        .configure(JsonParser.Feature.ALLOW_COMMENTS, true);
 
-            for (DrinkImportDTO dto : dtos) {
-                Drink drink = drinkMapper.convertToEntity(dto);
-                drinkRepository.save(drink);
-            }
+                List<DrinkImportDTO> dtos =
+                        mapper.readValue(inputStream, new TypeReference<>() {});
 
-            log.info("Import finished. Successfully imported {} drinks.", dtos.size());
+                // Reject ambiguous source data before importing or updating anything.
+                Set<String> names = new HashSet<>();
+                for (DrinkImportDTO dto : dtos) {
+                    if (dto.getName() == null || dto.getName().isBlank()
+                            || !names.add(dto.getName())) {
+                        throw new IllegalStateException(
+                                "Missing or duplicate drink name in drink_data.json");
+                    }
+                }
+
+                if (drinkRepository.count() == 0) {
+                    for (DrinkImportDTO dto : dtos) {
+                        drinkRepository.save(drinkMapper.convertToEntity(dto));
+                    }
+                    log.info("Imported {} drinks.", dtos.size());
+                }
+
+                // Run on every startup, including for an existing database.
+                for (DrinkImportDTO dto : dtos) {
+                    if (dto.getSpiritForwardScore() == null) {
+                        log.warn("No spirit-forward score for {}.", dto.getName());
+                        continue;
+                    }
+
+                    List<Drink> matches = drinkRepository.findByName(dto.getName());
+                    if (matches.size() != 1) {
+                        log.warn("Cannot backfill {}: found {} matching drinks.",
+                                dto.getName(), matches.size());
+                        continue;
+                    }
+
+                    drinkRepository.backfillSpiritForwardScore(
+                            matches.getFirst().getId(), dto.getSpiritForwardScore());
+                }
             } catch (Exception e) {
-                log.error("Error during database initialization: {}", e.getMessage(), e);
+                throw new IllegalStateException("Database initialization failed", e);
             }
         };
     }
