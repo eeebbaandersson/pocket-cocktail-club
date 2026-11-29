@@ -11,7 +11,10 @@ public class DrinkImportDTO {
     private String name;
 
     @JsonProperty("sweetness_score")
-    private int sweetnessScore;
+    private Integer sweetnessScore;
+
+    @JsonProperty("spirit_forward_score")
+    private Integer spiritForwardScore;
 
     @JsonProperty("categories")
     private List<String> categoryNames;

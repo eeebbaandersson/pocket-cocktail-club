@@ -39,9 +39,9 @@
                 <button class="glass-button spirit-btn">Whiskey</button>
             </div>
 
-            <div class="sweetness-container">
+            <div class="sweetness-container" data-active="false">
                 <label for="sweetnessSlider">
-                    Sweetness: <span id="sweetnessValue" class="sweetness-num">0</span>
+                    Sweetness: <span id="sweetnessValue">–</span>
                 </label>
 
                 <div class="slider-wrapper">
@@ -66,6 +66,29 @@
                     <span>-5</span>
                     <span>0</span>
                     <span>+5</span>
+                </div>
+            </div>
+            <div class="spirit-forward-container" data-active="false">
+                <label for="spiritForwardSlider">
+                    Spirit forward: <span id="spiritForwardValue">–</span>
+                </label>
+
+                <div class="slider-wrapper">
+                    <div class="slider-ticks">
+                        <span class="tick-dot"></span>
+                        <span class="tick-dot"></span>
+                        <span class="tick-dot center"></span>
+                        <span class="tick-dot"></span>
+                        <span class="tick-dot"></span>
+                    </div>
+
+                    <input type="range" min="1" max="5" step="1" value="3" class="glass-slider" id="spiritForwardSlider">
+                </div>
+
+                <div class="slider-labels-minimal">
+                    <span>1</span>
+                    <span>3</span>
+                    <span>5</span>
                 </div>
             </div>
 

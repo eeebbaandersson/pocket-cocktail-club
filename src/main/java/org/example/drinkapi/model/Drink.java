@@ -14,7 +14,7 @@ import java.util.List;
 @Entity
 @NoArgsConstructor
 @Table(name = "drinks")
-@JsonPropertyOrder({ "id", "name", "categories", "sweetnessScore", "drinkIngredients", "instructions" })
+@JsonPropertyOrder({ "id", "name", "categories", "sweetnessScore", "spiritForwardScore", "drinkIngredients", "instructions" })
 public class Drink {
 
     @Id
@@ -29,6 +29,9 @@ public class Drink {
 
     @Column(name = "sweetness_score")
     private Integer sweetnessScore;
+
+    @Column(name = "spirit_forward_score")
+    private Integer spiritForwardScore;
 
     @OneToMany(mappedBy = "drink", cascade =  CascadeType.ALL, orphanRemoval = true)
     private List<DrinkIngredient> drinkIngredients = new ArrayList<>();
