@@ -1,5 +1,5 @@
-# 🍸 Pocket Cocktail Club 
-**A curated guide for the home bartender or a night out.**
+# Pocket Cocktail Club 
+**Your pocket guide to better drinks, whether you're ordering at the bar or mixing at home.**
 
 <p align="center">
 <img src="screenshots/app-preview.png" alt="Pocket Cocktail Club Preview" width="1000">
@@ -7,32 +7,33 @@
 
 **Pocket Cocktail Club** is a full-stack web application built with **Java Spring Boot**, **PostgreSQL** and **JavaScript**.
 
-Unsure what a "New York Sour" actually contains while standing at the bar? 
-Look it up instantly before you order. Whether you're exploring nightlife or mixing drinks at home, this application allows you to find recipes based on preferences, available ingredients, or flavor profile.
+Choosing a drink shouldn't be a guessing game—this app solves two everyday cocktail dilemmas:
+- **At the Bar:** Unsure what to order or what goes into a *New York Sour*? Look up recipes in seconds or filter by base spirit, sweetness, and spirit-forward intensity to match your taste.
+- **At Home:** Mixing for yourself or friends? Follow step-by-step instructions, filter by ingredients you already have on hand, and scale measurements automatically with the serving calculator.
 
-⚠️ **Note –** This project is currently a Work in Progress.
+⚠️ **Note:** This project is currently a Work in Progress.
 
 ---
 
 ## ✨ Key Features & User Guide
-
-* **Search & Categories** – Filter recipes by name, base spirit, or categories (such as *Classic*, *Sour*, or *Martini*).
-* **Ingredient Filter** – Enter available ingredients (separated by `,`) to find recipes you can make with what you have.
-* **Flavor Compass** – Use the spirit buttons in combination with the sweetness slider (-5 to +5) to filter drinks by taste profile.
-* **Surprise Me** – Feeling lost in the cocktail jungle? This feature generates a random recipe recommendation.
+- **Search & Categories:** Filter recipes by name, base spirit, or categories (such as *Classic*, *Sour*, or *Martini*).
+- **Ingredient Filter:** Enter available ingredients (separated by `,`) to find recipes you can make with what you have.
+- **Modular Flavor Compass:** Filter drinks by **Base Spirit**, **Sweetness (-5 to +5)**, and **Spirit Forward (1 to 5)**. Each filter works independently on its own or in any combination to pinpoint your exact taste profile.
+- **Dynamic Serving Calculator:** Adjust the number of drinks in the recipe view to automatically scale ingredient measurements.
+- **Surprise Me:** Generates a random recipe recommendation when you want inspiration.
 
 ---
 
 ## 🛠️ Tech Stack
-* **Backend –** Java 25 & Spring Boot (Spring Web, Spring Data JPA)
-* **Database –** PostgreSQL
-* **Frontend –** HTML5, CSS3 (Dark Glassmorphism UI), Vanilla JavaScript
-* **DevOps –** Docker, Docker Compose, GitHub Actions (CI/CD)
+* **Backend:** Java 25 & Spring Boot (Spring Web, Spring Data JPA)
+* **Database:** PostgreSQL
+* **Frontend:** HTML5, CSS3, Vanilla JavaScript
+* **DevOps:** Docker, Docker Compose, GitHub Actions (CI/CD)
 
 ## 📋 Requirements
 
-* **Docker & Docker Desktop –** Recommended (runs the application and database in containers)
-* **Alternative (Manual Setup) –** JDK 25, PostgreSQL, and Maven.
+* **Docker & Docker Desktop:** Recommended (runs the application and database in containers)
+* **Alternative (Manual Setup):** JDK 25, PostgreSQL, and Maven.
 
 ---
 
@@ -49,8 +50,8 @@ cd pocket-cocktail-club # <-- Make sure you are inside the project folder
 ```bash
 docker compose up --build
 ```
-* **Application –** http://localhost:8080
-* **Note –** Database setup and initial drink data import (from `drink_data.json`) are handled automatically.
+* **Application:** http://localhost:8080
+* **Note:** Database setup and initial drink data import (from `drink_data.json`) are handled automatically.
 
 ---
 
@@ -84,6 +85,6 @@ Run Application: Launch `DrinkApiApplication` in your IDE or via terminal:
 
 
 ## 🛠️ Data & Automation
-* **Schema Management –** Hibernate `ddl-auto=update` handles database tables automatically.
-* **Data Initialization –** Initial cocktail data is imported from `src/main/resources/drink_data.json` on first startup.
-* **Execution –** Manual execution of SQL scripts is not required.
+* **Schema Management:** Hibernate `ddl-auto=update` handles database tables automatically.
+* **Data Initialization:** Initial cocktail data is imported from `src/main/resources/drink_data.json` on first startup.
+* **Execution:** Manual execution of SQL scripts is not required.
