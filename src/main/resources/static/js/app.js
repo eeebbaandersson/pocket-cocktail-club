@@ -3,6 +3,7 @@ let currentSelectedSpirit = null;
 let currentSweetnessValue = null;
 let currentSpiritForwardValue = null;
 let resultOperation = 0;
+let hasFilterError = false;
 
 document.addEventListener('DOMContentLoaded', async () => {
     const searchInput = document.getElementById('searchInput');
@@ -97,9 +98,32 @@ document.addEventListener('DOMContentLoaded', async () => {
                     const res = await fetch(
                         `/api/drinks/spirit-forward?spiritForwardScore=${currentSpiritForwardValue}`
                     );
-                    if (res.ok) matches = await res.json();
+                    if (!res.ok) {
+                        const message = await extractErrorMessage(
+                            res,
+                            'Could not filter drinks by spirit-forward score.'
+                        );
+                        throw new Error(message);
+                    }
+                    matches = await res.json();
                 } catch (err) {
-                    console.error("Failed to fetch spirit-forward drinks:", err);
+                    console.error('Failed to fetch spirit-forward drinks:', err);
+                    if (operation !== resultOperation) return;
+
+                    hasFilterError = true;
+                    clearCategorySelection();
+                    const grid = document.getElementById('drinkDisplay');
+                    if (grid) {
+                        grid.innerHTML = `<p class="error-msg">${escapeHtml(err.message)}</p>`;
+                    }
+
+                    const resultsText = document.getElementById('resultsText');
+                    if (resultsText) {
+                        resultsText.textContent = 'Could not filter recipes.';
+                    }
+
+                    scrollToResults();
+                    return;
                 }
             }
 
@@ -113,6 +137,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (sortSelect) {
         sortSelect.addEventListener('change', (e) => {
+            if (hasFilterError) return;
             sortAndRenderCurrent(e.target.value);
         });
     }
@@ -174,11 +199,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 /* --- API & DATA HÄMTNING --- */
 
 async function loadAllDrinks() {
+    const grid = document.getElementById('drinkDisplay');
     try {
         const response = await fetch('/api/drinks');
-        if (!response.ok) throw new Error("Could not fetch drink data");
-        allDrinks = await response.json();
+        if (!response.ok) {
+            const message = await extractErrorMessage(
+                response,
+                'Could not fetch drink recipes. Please try again later.'
+            );
+            throw new Error(message);
+        }
 
+        allDrinks = await response.json();
         currentDisplayedDrinks = [...allDrinks];
         currentResultsTitle = 'Recipes';
 
@@ -186,9 +218,11 @@ async function loadAllDrinks() {
         updateButtonCounter();
         applyCategoryFromUrl();
     } catch (error) {
-        console.error("Error during drink rendering:", error);
-        const grid = document.getElementById('drinkDisplay');
-        if (grid) grid.innerHTML = '<p class="error-msg">Could not fetch drink recipes</p>';
+        console.error('Error loading drinks:', error);
+        if (grid) {
+            const safeMessage = escapeHtml(error.message || 'Could not fetch drink recipes.');
+            grid.innerHTML = `<p class="error-msg">${safeMessage}</p>`;
+        }
     }
 }
 
@@ -325,6 +359,7 @@ function clearCategorySelection() {
 }
 
 function renderDrinkGrid(drinks, customTitle = null) {
+    hasFilterError = false;
     ++resultOperation;
     currentDisplayedDrinks = [...drinks];
     const parts = [];
@@ -448,6 +483,25 @@ function applyCategoryFromUrl() {
 }
 
 /* --- HELPERS --- */
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+async function extractErrorMessage(response, fallbackMessage) {
+    try {
+        const errorBody = await response.json();
+        if (errorBody && typeof errorBody.message === 'string' && errorBody.message.trim()) {
+            return errorBody.message;
+        }
+    } catch {
+        // Svaret var inte giltig JSON – använd fallback
+    }
+    return fallbackMessage;
+}
+
 function updateButtonCounter() {
     const showResultButton = document.getElementById('showResultsButton');
     if (!showResultButton || !allDrinks || allDrinks.length === 0) return;

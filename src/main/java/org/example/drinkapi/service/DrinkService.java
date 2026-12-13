@@ -1,6 +1,7 @@
 package org.example.drinkapi.service;
 
 import org.example.drinkapi.dto.DrinkDTO;
+import org.example.drinkapi.exception.DrinkNotFoundException;
 import org.example.drinkapi.mapper.DrinkMapper;
 import org.example.drinkapi.model.Drink;
 import org.example.drinkapi.repository.DrinkRepository;
@@ -53,6 +54,10 @@ public class DrinkService {
            String spirit,
            Integer sweetness) {
 
+        if (spirit == null || spirit.isBlank()) {
+            throw new IllegalArgumentException("Spirit must not be blank");
+        }
+
         List<String> searchTerms = new ArrayList<>();
 
         if (spirit.equalsIgnoreCase("whiskey")) {
@@ -100,6 +105,6 @@ public class DrinkService {
     public DrinkDTO getRandom() {
         return drinkRepository.findByRandomDrink()
                 .map(drinkMapper::convertToDTO)
-                .orElseThrow(() -> new RuntimeException("No drinks found"));
+                .orElseThrow(() -> new DrinkNotFoundException("No drinks found"));
     }
 }
