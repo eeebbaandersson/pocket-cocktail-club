@@ -3,6 +3,7 @@ let currentSelectedSpirit = null;
 let currentSweetnessValue = null;
 let currentSpiritForwardValue = null;
 let resultOperation = 0;
+let hasFilterError = false;
 
 document.addEventListener('DOMContentLoaded', async () => {
     const searchInput = document.getElementById('searchInput');
@@ -109,11 +110,18 @@ document.addEventListener('DOMContentLoaded', async () => {
                     console.error('Failed to fetch spirit-forward drinks:', err);
                     if (operation !== resultOperation) return;
 
+                    hasFilterError = true;
                     clearCategorySelection();
                     const grid = document.getElementById('drinkDisplay');
                     if (grid) {
                         grid.innerHTML = `<p class="error-msg">${escapeHtml(err.message)}</p>`;
                     }
+
+                    const resultsText = document.getElementById('resultsText');
+                    if (resultsText) {
+                        resultsText.textContent = 'Could not filter recipes.';
+                    }
+
                     scrollToResults();
                     return;
                 }
@@ -129,6 +137,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (sortSelect) {
         sortSelect.addEventListener('change', (e) => {
+            if (hasFilterError) return;
             sortAndRenderCurrent(e.target.value);
         });
     }
@@ -350,6 +359,7 @@ function clearCategorySelection() {
 }
 
 function renderDrinkGrid(drinks, customTitle = null) {
+    hasFilterError = false;
     ++resultOperation;
     currentDisplayedDrinks = [...drinks];
     const parts = [];
