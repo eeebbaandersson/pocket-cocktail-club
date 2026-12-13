@@ -15,8 +15,6 @@ import java.time.LocalDateTime;
 public class GlobalExceptionHandler {
 
 
-
-
     // 400
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -26,6 +24,17 @@ public class GlobalExceptionHandler {
                 HttpStatus.BAD_REQUEST.value(),
                 "Bad Request",
                 "Invalid parameter value: " + e.getName()
+        );
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponseDTO handleIllegalArgument(IllegalArgumentException e) {
+        return new ErrorResponseDTO(
+                LocalDateTime.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                "Bad Request",
+                e.getMessage() != null ? e.getMessage() : "Invalid request argument."
         );
     }
 
@@ -65,6 +74,5 @@ public class GlobalExceptionHandler {
                 "Service Unavailable",
                 "Database is currently unavailable. Please try again later."
         );
-
     }
 }
