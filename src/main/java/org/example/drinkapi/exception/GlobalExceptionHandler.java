@@ -11,6 +11,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.ErrorResponse;
+
 import java.time.LocalDateTime;
 
 @RestControllerAdvice
@@ -65,15 +70,33 @@ public class GlobalExceptionHandler {
 
     // 500
     @ExceptionHandler(Exception.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public ErrorResponseDTO handleInternalServerError(Exception e) {
-        log.error("Unexpected internal server error", e);
-        return new ErrorResponseDTO(
-                LocalDateTime.now(),
-                HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                "Internal Server Error",
-                "An unexpected error occurred."
-        );
+    public ResponseEntity<ErrorResponseDTO> handleInternalServerError(Exception e) {
+        HttpStatusCode status = HttpStatus.INTERNAL_SERVER_ERROR;
+        HttpHeaders headers = new HttpHeaders();
+
+        if (e instanceof ErrorResponse error) {
+            status = error.getStatusCode();
+            headers = error.getHeaders();
+        }
+
+        if (status.is5xxServerError()) {
+            log.error("Server error", e);
+        }
+
+        HttpStatus knownStatus = HttpStatus.resolve(status.value());
+        String title = knownStatus != null ? knownStatus.getReasonPhrase() : "HTTP Error";
+        String message = status.is5xxServerError()
+                ? "An unexpected error occurred."
+                : "The request could not be processed.";
+
+        return ResponseEntity.status(status)
+                .headers(headers)
+                .body(new ErrorResponseDTO(
+                        LocalDateTime.now(),
+                        status.value(),
+                        title,
+                        message
+                ));
     }
 
     // 503
