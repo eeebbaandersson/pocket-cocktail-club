@@ -1,7 +1,9 @@
 package org.example.drinkapi.exception;
 
 import lombok.extern.slf4j.Slf4j;
+import jakarta.persistence.PersistenceException;
 import org.springframework.dao.DataAccessException;
+import org.springframework.transaction.TransactionException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -13,7 +15,6 @@ import java.time.LocalDateTime;
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
-
 
     // 400
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
@@ -64,10 +65,14 @@ public class GlobalExceptionHandler {
     }
 
     // 503
-    @ExceptionHandler(DataAccessException.class)
+    @ExceptionHandler({
+            DataAccessException.class,
+            PersistenceException.class,
+            TransactionException.class
+    })
     @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
-    public ErrorResponseDTO handleDatabaseDown(DataAccessException e) {
-        log.error("Database connection or query error", e);
+    public ErrorResponseDTO handleDatabaseDown(Exception e) {
+        log.error("Database connection or transaction error", e);
         return new ErrorResponseDTO(
                 LocalDateTime.now(),
                 HttpStatus.SERVICE_UNAVAILABLE.value(),
