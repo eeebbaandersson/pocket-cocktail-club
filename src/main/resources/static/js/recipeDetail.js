@@ -113,11 +113,30 @@ function renderFullRecipe(drink) {
         ? `${words[0]} ${words[1]}<br>${words.slice(2).join(' ')}`
         : (drink.name || '');
 
+    const rawImageUrl = drink.imageUrl?.trim();
+    const drinkImageSrc = rawImageUrl
+        ? (rawImageUrl.startsWith('/') || /^https?:\/\//i.test(rawImageUrl)
+            ? rawImageUrl
+            : `/assets/${rawImageUrl}`)
+        : '';
+
     content.innerHTML = `
+    <div class="recipe-hero-media ${drinkImageSrc ? '' : 'is-fallback'}">
+        ${drinkImageSrc ? `
+            <img
+                src="${escapeHtml(drinkImageSrc)}"
+                alt="${escapeHtml(formattedTitle)}"
+                class="recipe-hero-img"
+                onerror="this.closest('.recipe-hero-media').classList.add('is-fallback'); this.remove();"
+            />
+        ` : ''}
+        <span class="recipe-hero-placeholder" aria-hidden="true">IMG</span>
+    </div>
+
     <div class="recipe-header">
         <div class="recipe-title-section">
             <h2 class="recipe-title">${formattedTitle}</h2>
-            
+
             <div class="category-wrapper">
                 ${hasCategory ? drink.categories.map(cat => `
                         <a href="index.html?category=${encodeURIComponent(cat)}" class="category-link">${escapeHtml(cat)}</a>
@@ -132,14 +151,17 @@ function renderFullRecipe(drink) {
             </div>
         </div>
     </div>
-    
-    <div class="recipe-grid-layout">
-        <div class="ingredients-list">
+
+<div class="recipe-grid-layout">
+        <div class="drink-counter-row">
             <div class="drink-counter">
                 <button type="button" id="decreaseBtn" class="counter-button" onclick="changeServings(-1)" ${currentMultiplier === 1 ? 'disabled' : ''}>-</button>
                 <span id="drinkCountText">1 Drink</span>
                 <button type="button" class="counter-button" onclick="changeServings(1)" aria-label="Increase servings">+</button>
             </div>
+        </div>
+
+        <div class="ingredients-list">
             <h3>Ingredients</h3>
             <ul>
                 ${ingredients.map(ing => `
@@ -159,5 +181,5 @@ function renderFullRecipe(drink) {
             </ol>
         </div>
     </div>
-    `;
+`;
 }
