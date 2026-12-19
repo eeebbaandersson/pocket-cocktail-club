@@ -396,7 +396,21 @@ function renderDrinkGrid(drinks, customTitle = null) {
         const ingredientsFormatted = drink.ingredients && drink.ingredients.length > 0
             ? drink.ingredients.map(ing => ing.name).join(' \u2011 ') : '';
 
+        const drinkImageSrc = drink.imageUrl?.trim();
+
         card.innerHTML = `
+    <div class="card-media ${drinkImageSrc ? '' : 'is-fallback'}">
+        ${drinkImageSrc ? `
+            <img
+                src="${escapeHtml(drinkImageSrc)}"
+                alt="${escapeHtml(drink.name)}"
+                class="card-img"
+                loading="lazy"
+                onerror="this.closest('.card-media').classList.add('is-fallback'); this.remove();"
+            />
+        ` : ''}
+        <span class="card-media-placeholder" aria-hidden="true">IMG</span>
+    </div>
     <div class="card-content">
         <div class="card-top">
             <div class="category-placeholder" style="display: flex; gap: 6px; flex-wrap: wrap;">
@@ -404,13 +418,13 @@ function renderDrinkGrid(drinks, customTitle = null) {
             </div>
             <h3>${drink.name}</h3>
         </div>
-        
+
         <p class="card-ingredients">${ingredientsFormatted}</p>
-        
-       <div class="tag-row card-scores">
-    <span class="sweetness-score">Sweetness: ${drink.sweetnessScore}</span>
-    <span class="spirit-forward-score">Spirit forward: ${drink.spiritForwardScore}</span>
-</div>
+
+        <div class="tag-row card-scores">
+            <span class="sweetness-score">Sweetness: ${drink.sweetnessScore}</span>
+            <span class="spirit-forward-score">Spirit forward: ${drink.spiritForwardScore}</span>
+        </div>
     </div>
 `;
 
