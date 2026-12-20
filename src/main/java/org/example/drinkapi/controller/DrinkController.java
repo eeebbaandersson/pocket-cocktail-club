@@ -1,6 +1,7 @@
 package org.example.drinkapi.controller;
 
 import org.example.drinkapi.dto.DrinkDTO;
+import org.example.drinkapi.dto.PageResponse;
 import org.example.drinkapi.service.DrinkService;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,43 +18,85 @@ public class DrinkController {
     }
 
     @GetMapping
-    public List<DrinkDTO> getDrinks(@RequestParam(required = false) String name) {
-       return drinkService.getDrinks(name);
+    public PageResponse<DrinkDTO> getDrinks(
+            @RequestParam(required = false) String name,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
+    ) {
+        return drinkService.getDrinks(name, page, size, sortBy, direction);
     }
 
     @GetMapping("/category/{category}")
-    public List<DrinkDTO> getByCategory(@PathVariable String category) {
-        return drinkService.getByCategory(category);
+    public PageResponse<DrinkDTO> getByCategory(
+            @PathVariable String category,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
+    ) {
+        return drinkService.getByCategory(category, page, size, sortBy, direction);
     }
 
     @GetMapping("/search/all")
-    public List<DrinkDTO> universalSearch(@RequestParam String query) {
-       return  drinkService.universalSearch(query);
+    public PageResponse<DrinkDTO> universalSearch(
+            @RequestParam String query,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
+    ) {
+        return drinkService.universalSearch(query, page, size, sortBy, direction);
     }
 
     @GetMapping("/ingredient/{ingredient}")
-    public List<DrinkDTO> getByIngredient(@PathVariable String ingredient) {
-        return drinkService.getByIngredient(ingredient);
+    public PageResponse<DrinkDTO> getByIngredient(
+            @PathVariable String ingredient,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
+    ) {
+        return drinkService.getByIngredient(ingredient, page, size, sortBy, direction);
     }
 
     @GetMapping("/filter/combined")
-    public List<DrinkDTO> getSpiritAndSweetness(@RequestParam String spirit, @RequestParam Integer sweetness) {
-      return drinkService.getSpiritAndSweetness(spirit, sweetness);
+    public PageResponse<DrinkDTO> getSpiritAndSweetness(
+            @RequestParam String spirit,
+            @RequestParam Integer sweetness,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
+    ) {
+        return drinkService.getSpiritAndSweetness(spirit, sweetness, page, size, sortBy, direction);
     }
 
     @GetMapping("/search/ingredients")
-    public List<DrinkDTO> getByMultipleIngredients(@RequestParam List<String> names) {
-        return  drinkService.getByMultipleIngredients(names);
+    public PageResponse<DrinkDTO> getByMultipleIngredients(
+            @RequestParam List<String> names,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
+    ) {
+        return drinkService.getByMultipleIngredients(names, page, size, sortBy, direction);
     }
 
     @GetMapping("/spirit-forward")
-    public List<DrinkDTO> getBySpiritForwardScore(@RequestParam(required = false) Integer spiritForwardScore) {
-        return drinkService.getBySpiritForwardScore(spiritForwardScore);
+    public PageResponse<DrinkDTO> getBySpiritForwardScore(
+            @RequestParam(required = false) Integer spiritForwardScore,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
+    ) {
+        return drinkService.getBySpiritForwardScore(spiritForwardScore, page, size, sortBy, direction);
     }
 
     @GetMapping("/random")
     public DrinkDTO getRandom() {
         return drinkService.getRandom();
     }
-
 }
