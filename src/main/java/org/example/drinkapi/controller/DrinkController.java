@@ -104,6 +104,17 @@ public class DrinkController {
         return drinkService.getBySpiritForwardScore(spiritForwardScore, page, size, sortBy, direction);
     }
 
+    @GetMapping("/search/terms")
+    public PageResponse<DrinkDTO> searchTerms(
+            @RequestParam List<String> terms,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
+    ) {
+        return drinkService.searchTerms(terms, page, size, sortBy, direction);
+    }
+
     @GetMapping("/random")
     public DrinkDTO getRandom() {
         return drinkService.getRandom();

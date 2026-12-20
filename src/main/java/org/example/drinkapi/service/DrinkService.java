@@ -35,6 +35,7 @@ public class DrinkService {
         this.drinkMapper = drinkMapper;
     }
 
+
     public PageResponse<DrinkDTO> getDrinks(String name, int page, int size, String sortBy, String direction) {
         Pageable pageable = buildPageable(page, size, sortBy, direction);
         Page<Drink> drinks = (name != null && !name.isBlank())
@@ -171,6 +172,66 @@ public class DrinkService {
                 : drinkRepository.findBySpiritForwardScore(spiritForwardScore, pageable);
 
         return toPageResponse(drinks);
+    }
+
+    public PageResponse<DrinkDTO> searchTerms(
+            List<String> input,
+            int page,
+            int size,
+            String sortBy,
+            String direction) {
+
+        List<String> terms = input == null ? List.of() : input.stream()
+                .filter(Objects::nonNull)
+                .map(String::trim)
+                .filter(term -> !term.isEmpty())
+                .map(term -> term.toLowerCase(Locale.ROOT))
+                .distinct()
+                .toList();
+
+        if (terms.isEmpty()) {
+            return new PageResponse<>(List.of(), Math.max(page, 0), 0L, false);
+        }
+
+        Specification<Drink> specification = (root, query, cb) -> {
+            List<Predicate> matches = new ArrayList<>();
+
+            for (String term : terms) {
+                String escaped = term.replace("\\", "\\\\")
+                        .replace("%", "\\%")
+                        .replace("_", "\\_");
+                String pattern = "%" + escaped + "%";
+
+                Subquery<Integer> categoryMatch = query.subquery(Integer.class);
+                Root<Drink> categoryDrink = categoryMatch.from(Drink.class);
+                var category = categoryDrink.join("categories");
+
+                categoryMatch.select(cb.literal(1)).where(
+                        cb.equal(categoryDrink.get("id"), root.get("id")),
+                        cb.like(cb.lower(category.<String>get("name")), pattern, '\\')
+                );
+
+                Subquery<Integer> ingredientMatch = query.subquery(Integer.class);
+                Root<Drink> ingredientDrink = ingredientMatch.from(Drink.class);
+                var ingredient = ingredientDrink.join("drinkIngredients").get("ingredient");
+
+                ingredientMatch.select(cb.literal(1)).where(
+                        cb.equal(ingredientDrink.get("id"), root.get("id")),
+                        cb.like(cb.lower(ingredient.<String>get("name")), pattern, '\\')
+                );
+
+                matches.add(cb.or(
+                        cb.like(cb.lower(root.<String>get("name")), pattern, '\\'),
+                        cb.exists(categoryMatch),
+                        cb.exists(ingredientMatch)
+                ));
+            }
+
+            return cb.and(matches.toArray(new Predicate[0]));
+        };
+
+        Pageable pageable = buildPageable(page, size, sortBy, direction);
+        return toPageResponse(drinkRepository.findAll(specification, pageable));
     }
 
     public DrinkDTO getRandom() {

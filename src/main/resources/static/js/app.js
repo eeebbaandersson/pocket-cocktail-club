@@ -252,6 +252,11 @@ function buildEndpointUrl(page, size = PAGE_SIZE, query = activeQuery) {
         return `/api/drinks/filter/combined?${params.toString()}`;
     }
 
+    if (query.type === 'terms' && Array.isArray(query.terms) && query.terms.length > 0) {
+        query.terms.forEach(term => params.append('terms', term));
+        return `/api/drinks/search/terms?${params.toString()}`;
+    }
+
     return `/api/drinks?${params.toString()}`;
 }
 
@@ -392,48 +397,24 @@ async function handleSearch() {
     if (!searchInput) return;
 
     clearCategorySelection();
-    const rawQuery = searchInput.value.trim();
 
-    if (!rawQuery) {
-        activeQuery = { type: 'all' };
-        currentResultsTitle = 'Recipes';
-        await fetchDrinksPage({ reset: true, page: 0, scroll: true });
-        return;
-    }
-
-    const terms = rawQuery
+    const terms = searchInput.value
         .split(',')
-        .map(term => term.replace(/,+$/g, '').trim())
+        .map(term => term.trim())
         .filter(Boolean);
 
     if (terms.length === 0) {
         activeQuery = { type: 'all' };
         currentResultsTitle = 'Recipes';
-        await fetchDrinksPage({ reset: true, page: 0, scroll: true });
-        return;
-    }
-
-    if (terms.length > 1) {
-        const names = [...new Set(terms.map(term => term.toLowerCase()))];
-        activeQuery = { type: 'ingredients', names };
+    } else {
+        activeQuery = {
+            type: 'terms',
+            terms: [...new Set(terms.map(term => term.toLowerCase()))]
+        };
         currentResultsTitle = `Result for "${terms.join(', ')}"`;
-        await fetchDrinksPage({ reset: true, page: 0, scroll: true });
-        return;
     }
 
-    const term = terms[0];
-    const searchOperation = resultOperation;
-    currentResultsTitle = `Result for "${term}"`;
-
-    // Försök först med namnsökning
-    activeQuery = { type: 'search', value: term };
     await fetchDrinksPage({ reset: true, page: 0, scroll: true });
-
-    // Fallback till ingredienssökning
-    if (!hasFilterError && resultOperation === searchOperation + 1 && totalElements === 0) {
-        activeQuery = { type: 'ingredients', names: [term] };
-        await fetchDrinksPage({ reset: true, page: 0, scroll: true });
-    }
 }
 
 async function handleResetFilter() {
