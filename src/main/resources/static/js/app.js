@@ -414,7 +414,8 @@ async function handleSearch() {
     }
 
     if (terms.length > 1) {
-        activeQuery = { type: 'ingredients', names: terms };
+        const names = [...new Set(terms.map(term => term.toLowerCase()))];
+        activeQuery = { type: 'ingredients', names };
         currentResultsTitle = `Result for "${terms.join(', ')}"`;
         await fetchDrinksPage({ reset: true, page: 0, scroll: true });
         return;
@@ -430,7 +431,7 @@ async function handleSearch() {
 
     // Fallback till ingredienssökning
     if (!hasFilterError && resultOperation === searchOperation + 1 && totalElements === 0) {
-        activeQuery = { type: 'ingredient', value: term };
+        activeQuery = { type: 'ingredients', names: [term] };
         await fetchDrinksPage({ reset: true, page: 0, scroll: true });
     }
 }

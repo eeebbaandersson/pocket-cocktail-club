@@ -4,6 +4,7 @@ import org.example.drinkapi.model.Drink;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,7 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface DrinkRepository extends JpaRepository<Drink, Integer> {
+public interface DrinkRepository extends JpaRepository<Drink, Integer>, JpaSpecificationExecutor<Drink> {
 
     List<Drink> findByName(String name);
 
@@ -28,7 +29,7 @@ public interface DrinkRepository extends JpaRepository<Drink, Integer> {
 
     Page<Drink> findByCategoriesNameIgnoreCase(String categoryName, Pageable pageable);
 
-    Page<Drink> findByNameContainingIgnoreCaseOrCategoriesNameIgnoreCase(String name, String categoryName, Pageable pageable);
+    Page<Drink> findDistinctByNameContainingIgnoreCaseOrCategoriesNameIgnoreCase(String name, String categoryName, Pageable pageable);
 
     @Query(
             value = "SELECT DISTINCT d FROM Drink d " +

@@ -1,5 +1,8 @@
 package org.example.drinkapi.service;
 
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import org.example.drinkapi.dto.DrinkDTO;
 import org.example.drinkapi.dto.PageResponse;
 import org.example.drinkapi.exception.DrinkNotFoundException;
@@ -10,12 +13,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Service
 public class DrinkService {
@@ -50,7 +51,7 @@ public class DrinkService {
 
     public PageResponse<DrinkDTO> universalSearch(String query, int page, int size, String sortBy, String direction) {
         Pageable pageable = buildPageable(page, size, sortBy, direction);
-        Page<Drink> drinks = drinkRepository.findByNameContainingIgnoreCaseOrCategoriesNameIgnoreCase(
+        Page<Drink> drinks = drinkRepository.findDistinctByNameContainingIgnoreCaseOrCategoriesNameIgnoreCase(
                 query, query, pageable
         );
         return toPageResponse(drinks);
@@ -110,19 +111,51 @@ public class DrinkService {
             String sortBy,
             String direction) {
 
-        if (names == null || names.isEmpty()) {
+        if (names == null) {
             return new PageResponse<>(List.of(), Math.max(page, 0), 0L, false);
         }
 
-        List<String> lowerCaseNames = names.stream()
-                .map(String::toLowerCase)
+        List<String> terms = names.stream()
+                .filter(Objects::nonNull)
+                .map(String::trim)
+                .filter(name -> !name.isEmpty())
+                .map(name -> name.toLowerCase(Locale.ROOT))
+                .distinct()
                 .toList();
 
+        if (terms.isEmpty()) {
+            return new PageResponse<>(List.of(), Math.max(page, 0), 0L, false);
+        }
+
+        Specification<Drink> specification = (root, query, cb) -> {
+            List<Predicate> matches = new ArrayList<>();
+
+            for (String term : terms) {
+                // Treat LIKE wildcard characters in user input as literal characters.
+                String escaped = term.replace("\\", "\\\\")
+                        .replace("%", "\\%")
+                        .replace("_", "\\_");
+
+                Subquery<Integer> match = query.subquery(Integer.class);
+                Root<Drink> candidate = match.from(Drink.class);
+                var ingredient = candidate.join("drinkIngredients").get("ingredient");
+
+                match.select(cb.literal(1)).where(
+                        cb.equal(candidate.get("id"), root.get("id")),
+                        cb.like(
+                                cb.lower(ingredient.<String>get("name")),
+                                "%" + escaped + "%",
+                                '\\'
+                        )
+                );
+                matches.add(cb.exists(match));
+            }
+
+            return cb.and(matches.toArray(new Predicate[0]));
+        };
+
         Pageable pageable = buildPageable(page, size, sortBy, direction);
-        Page<Drink> drinks = drinkRepository.findByAllIngredients(
-                lowerCaseNames, (long) names.size(), pageable
-        );
-        return toPageResponse(drinks);
+        return toPageResponse(drinkRepository.findAll(specification, pageable));
     }
 
     public PageResponse<DrinkDTO> getBySpiritForwardScore(
