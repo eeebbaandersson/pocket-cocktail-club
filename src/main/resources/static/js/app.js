@@ -171,6 +171,10 @@ function getSortParams() {
             return { sortBy: 'sweetnessScore', direction: 'asc' };
         case 'sweetness-desc':
             return { sortBy: 'sweetnessScore', direction: 'desc' };
+        case 'spirit-forward-asc':
+            return { sortBy: 'spiritForwardScore', direction: 'asc' };
+        case 'spirit-forward-desc':
+            return { sortBy: 'spiritForwardScore', direction: 'desc' };
         case 'name-asc':
         default:
             return { sortBy: 'name', direction: 'asc' };
