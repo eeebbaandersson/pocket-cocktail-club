@@ -47,6 +47,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const backToTopBtn = document.getElementById('backToTopBtn');
     const loadMoreBtn = ensureLoadMoreButton();
 
+    syncShowMatchesDefaultState();
     await fetchDrinksPage({ reset: true, page: 0, applyUrlCategory: true });
 
     if (searchInput) {
@@ -316,27 +317,37 @@ async function fetchDrinksPage({ reset = true, page = 0, scroll = false, applyUr
     }
 }
 
-function scheduleMatchCountUpdate() {
-    const showResultButton = document.getElementById('showResultsButton');
-    if (!showResultButton) return;
-
+function cancelMatchCountUpdate() {
     clearTimeout(matchCountTimer);
+    matchCountTimer = null;
     if (matchCountAbortController) {
         matchCountAbortController.abort();
         matchCountAbortController = null;
     }
+}
+
+function syncShowMatchesDefaultState() {
+    cancelMatchCountUpdate();
+    matchCountOperation++;
+    const showResultButton = document.getElementById('showResultsButton');
+    if (!showResultButton) return;
+
+    showResultButton.innerText = 'Show Matches';
+    showResultButton.disabled = true;
+    showResultButton.style.opacity = '';
+}
+
+function scheduleMatchCountUpdate() {
+    const showResultButton = document.getElementById('showResultsButton');
+    if (!showResultButton) return;
+
+    cancelMatchCountUpdate();
 
     const spec = getPanelFilterSpec();
     if (!spec) {
-        showResultButton.innerText = 'Show Matches';
-        showResultButton.disabled = true;
-        showResultButton.style.opacity = '0.5';
+        syncShowMatchesDefaultState();
         return;
     }
-
-    showResultButton.innerText = 'Show Matches';
-    showResultButton.disabled = false;
-    showResultButton.style.opacity = '1';
 
     const operation = ++matchCountOperation;
 
@@ -353,9 +364,15 @@ function scheduleMatchCountUpdate() {
             if (operation !== matchCountOperation) return;
 
             const count = typeof data.totalElements === 'number' ? data.totalElements : 0;
-            showResultButton.innerText = count > 0 ? `Show Matches (${count})` : 'No matches found';
-            showResultButton.disabled = count === 0;
-            showResultButton.style.opacity = count > 0 ? '1' : '0.3';
+            if (count > 0) {
+                showResultButton.innerText = `Show Matches (${count})`;
+                showResultButton.disabled = false;
+                showResultButton.style.opacity = '1';
+            } else {
+                showResultButton.innerText = 'Show Matches';
+                showResultButton.disabled = true;
+                showResultButton.style.opacity = '';
+            }
         } catch (error) {
             if (error.name !== 'AbortError') {
                 console.error('Could not fetch match count:', error);
@@ -443,7 +460,7 @@ async function handleResetFilter() {
 
     activeQuery = { type: 'all' };
     currentResultsTitle = 'Recipes';
-    scheduleMatchCountUpdate();
+    syncShowMatchesDefaultState();
     await fetchDrinksPage({ reset: true, page: 0 });
 }
 

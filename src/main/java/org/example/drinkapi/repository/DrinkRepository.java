@@ -30,15 +30,59 @@ public interface DrinkRepository extends JpaRepository<Drink, Integer> {
 
     Page<Drink> findByNameContainingIgnoreCaseOrCategoriesNameIgnoreCase(String name, String categoryName, Pageable pageable);
 
-    Page<Drink> findByDrinkIngredientsIngredientNameIgnoreCase(String ingredientName, Pageable pageable);
+    @Query(
+            value = "SELECT DISTINCT d FROM Drink d " +
+                    "JOIN d.drinkIngredients di " +
+                    "WHERE LOWER(di.ingredient.name) IN :names",
+            countQuery = "SELECT COUNT(DISTINCT d.id) FROM Drink d " +
+                    "JOIN d.drinkIngredients di " +
+                    "WHERE LOWER(di.ingredient.name) IN :names"
+    )
+    Page<Drink> findDistinctByIngredientNamesInIgnoreCase(
+            @Param("names") List<String> names,
+            Pageable pageable
+    );
 
-    Page<Drink> findBySweetnessScoreAndDrinkIngredientsIngredientNameInIgnoreCase(Integer sweetness, List<String> ingredientNames, Pageable pageable);
+    @Query(
+            value = "SELECT DISTINCT d FROM Drink d " +
+                    "JOIN d.drinkIngredients di " +
+                    "WHERE d.sweetnessScore = :sweetness " +
+                    "AND LOWER(di.ingredient.name) IN :names",
+            countQuery = "SELECT COUNT(DISTINCT d.id) FROM Drink d " +
+                    "JOIN d.drinkIngredients di " +
+                    "WHERE d.sweetnessScore = :sweetness " +
+                    "AND LOWER(di.ingredient.name) IN :names"
+    )
+    Page<Drink> findDistinctBySweetnessAndIngredientNamesInIgnoreCase(
+            @Param("sweetness") Integer sweetness,
+            @Param("names") List<String> names,
+            Pageable pageable
+    );
+
+    @Query(
+            value = "SELECT DISTINCT d FROM Drink d " +
+                    "JOIN d.drinkIngredients di " +
+                    "WHERE (:hasSpirit = false OR LOWER(di.ingredient.name) IN :names) " +
+                    "AND (:sweetness IS NULL OR d.sweetnessScore = :sweetness) " +
+                    "AND (:spiritForwardScore IS NULL OR d.spiritForwardScore = :spiritForwardScore)",
+            countQuery = "SELECT COUNT(DISTINCT d.id) FROM Drink d " +
+                    "JOIN d.drinkIngredients di " +
+                    "WHERE (:hasSpirit = false OR LOWER(di.ingredient.name) IN :names) " +
+                    "AND (:sweetness IS NULL OR d.sweetnessScore = :sweetness) " +
+                    "AND (:spiritForwardScore IS NULL OR d.spiritForwardScore = :spiritForwardScore)"
+    )
+    Page<Drink> findFilteredDrinks(
+            @Param("hasSpirit") boolean hasSpirit,
+            @Param("names") List<String> names,
+            @Param("sweetness") Integer sweetness,
+            @Param("spiritForwardScore") Integer spiritForwardScore,
+            Pageable pageable
+    );
 
     Page<Drink> findBySpiritForwardScore(Integer spiritForwardScore, Pageable pageable);
 
     @Query(value = "SELECT * FROM Drinks ORDER BY RANDOM() LIMIT 1", nativeQuery = true)
     Optional<Drink> findByRandomDrink();
-
 
     @Query(
             value = "SELECT d FROM Drink d " +
@@ -55,23 +99,14 @@ public interface DrinkRepository extends JpaRepository<Drink, Integer> {
     Page<Drink> findByAllIngredients(
             @Param("names") List<String> names,
             @Param("count") long count,
-            Pageable pageable);
-
-
-    Page<Drink> findByDrinkIngredientsIngredientNameInIgnoreCase(
-            List<String> ingredientNames,
             Pageable pageable
     );
 
-    Page<Drink> findBySweetnessScore(
-            Integer sweetness,
-            Pageable pageable
-    );
+    Page<Drink> findBySweetnessScore(Integer sweetness, Pageable pageable);
 
     Page<Drink> findBySweetnessScoreAndSpiritForwardScore(
             Integer sweetness,
             Integer spiritForwardScore,
             Pageable pageable
     );
-
 }
