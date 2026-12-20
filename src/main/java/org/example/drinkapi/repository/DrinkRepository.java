@@ -57,4 +57,21 @@ public interface DrinkRepository extends JpaRepository<Drink, Integer> {
             @Param("count") long count,
             Pageable pageable);
 
+
+    Page<Drink> findByDrinkIngredientsIngredientNameInIgnoreCase(
+            List<String> ingredientNames,
+            Pageable pageable
+    );
+
+    Page<Drink> findBySweetnessScore(
+            Integer sweetness,
+            Pageable pageable
+    );
+
+    Page<Drink> findBySweetnessScoreAndSpiritForwardScore(
+            Integer sweetness,
+            Integer spiritForwardScore,
+            Pageable pageable
+    );
+
 }

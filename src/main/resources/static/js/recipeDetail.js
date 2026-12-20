@@ -13,7 +13,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     try {
         // Använder redan existerande endpoint för sökning via namn
-        const response = await fetch(`/api/drinks?name=${encodeURIComponent(drinkName)}`);
+        const url = `/api/drinks?name=${encodeURIComponent(drinkName)}&page=0&size=1`;
+        const response = await fetch(url);
         if (!response.ok) {
             const message = await extractErrorMessage(
                 response,
@@ -22,15 +23,20 @@ document.addEventListener('DOMContentLoaded', async () => {
             throw new Error(message);
         }
 
-        const drinks = await response.json();
-        if (!Array.isArray(drinks) || drinks.length === 0) {
+        const payload = await response.json();
+        const drinks = Array.isArray(payload?.content)
+            ? payload.content
+            : (Array.isArray(payload) ? payload : []);
+
+        if (drinks.length === 0) {
             if (content) {
                 content.innerHTML = `<p class="error-msg">Recipe "${escapeHtml(drinkName)}" was not found.</p>`;
             }
             return;
         }
 
-        currentDrinkData = drinks[0];
+        const targetLower = drinkName.trim().toLowerCase();
+        currentDrinkData = drinks.find(d => (d.name || '').trim().toLowerCase() === targetLower) || drinks[0];
         renderFullRecipe(currentDrinkData);
     } catch (error) {
         console.error('Error loading recipe detail:', error);
@@ -108,10 +114,11 @@ function renderFullRecipe(drink) {
         .map(step => step.trim())
         .filter(step => step.length > 0);
 
-    const words = (drink.name || '').split(' ').filter(Boolean);
+    const drinkName = drink.name || '';
+    const words = drinkName.split(' ').filter(Boolean);
     const formattedTitle = words.length > 2
-        ? `${words[0]} ${words[1]}<br>${words.slice(2).join(' ')}`
-        : (drink.name || '');
+        ? `${escapeHtml(words[0])} ${escapeHtml(words[1])}<br>${words.slice(2).map(escapeHtml).join(' ')}`
+        : escapeHtml(drinkName);
 
     const rawImageUrl = drink.imageUrl?.trim();
     const drinkImageSrc = rawImageUrl
@@ -125,7 +132,7 @@ function renderFullRecipe(drink) {
         ${drinkImageSrc ? `
             <img
                 src="${escapeHtml(drinkImageSrc)}"
-                alt="${escapeHtml(formattedTitle)}"
+                alt="${escapeHtml(drinkName)}"
                 class="recipe-hero-img"
                 onerror="this.closest('.recipe-hero-media').classList.add('is-fallback'); this.remove();"
             />
@@ -146,13 +153,13 @@ function renderFullRecipe(drink) {
             </div>
 
             <div class="sweetness-wrapper">
-                <span class="sweetness-pill">Sweetness: ${drink.sweetnessScore}</span>
-                <span class="spirit-forward-pill">Spirit Forward: ${drink.spiritForwardScore}</span>
+                <span class="sweetness-pill">Sweetness: ${escapeHtml(drink.sweetnessScore ?? '')}</span>
+                <span class="spirit-forward-pill">Spirit Forward: ${escapeHtml(drink.spiritForwardScore ?? '')}</span>
             </div>
         </div>
     </div>
 
-<div class="recipe-grid-layout">
+    <div class="recipe-grid-layout">
         <div class="drink-counter-row">
             <div class="drink-counter">
                 <button type="button" id="decreaseBtn" class="counter-button" onclick="changeServings(-1)" ${currentMultiplier === 1 ? 'disabled' : ''}>-</button>
@@ -166,7 +173,7 @@ function renderFullRecipe(drink) {
             <ul>
                 ${ingredients.map(ing => `
                     <li>
-                        <span class="ingredient-measure">${ing.quantity ?? ''} ${ing.unit ?? ''}</span>
+                        <span class="ingredient-measure">${escapeHtml(ing.quantity ?? '')} ${escapeHtml(ing.unit ?? '')}</span>
                         <span class="ingredient-name">${escapeHtml(ing.name ?? '')}</span>
                     </li>
                 `).join('')}

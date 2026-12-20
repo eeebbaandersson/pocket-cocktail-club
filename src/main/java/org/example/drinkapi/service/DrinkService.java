@@ -57,8 +57,14 @@ public class DrinkService {
     }
 
     public PageResponse<DrinkDTO> getByIngredient(String ingredient, int page, int size, String sortBy, String direction) {
+        if (ingredient == null || ingredient.isBlank()) {
+            return new PageResponse<>(List.of(), Math.max(page, 0), 0L, false);
+        }
+
         Pageable pageable = buildPageable(page, size, sortBy, direction);
-        return toPageResponse(drinkRepository.findByDrinkIngredientsIngredientNameIgnoreCase(ingredient, pageable));
+        List<String> terms = expandSpiritTerms(ingredient.trim());
+        Page<Drink> drinks = drinkRepository.findByDrinkIngredientsIngredientNameInIgnoreCase(terms, pageable);
+        return toPageResponse(drinks);
     }
 
     public PageResponse<DrinkDTO> getSpiritAndSweetness(
@@ -68,31 +74,39 @@ public class DrinkService {
             int size,
             String sortBy,
             String direction) {
+        return getFilteredDrinks(spirit, sweetness, null, page, size, sortBy, direction);
+    }
 
-        if (spirit == null || spirit.isBlank()) {
-            throw new IllegalArgumentException("Spirit must not be blank");
-        }
-
-        List<String> searchTerms = new ArrayList<>();
-
-        if (spirit.equalsIgnoreCase("whiskey")) {
-            searchTerms.addAll(Arrays.asList("whiskey", "bourbon", "rye", "scotch", "rye whiskey", "scottish whiskey", "Single malt scottish whiskey"));
-        } else if (spirit.equalsIgnoreCase("rum")) {
-            searchTerms.addAll(Arrays.asList("white rum", "dark rum", "rum"));
-        } else if (spirit.equalsIgnoreCase("coffee")) {
-            searchTerms.addAll(Arrays.asList("espresso", "cold-brew", "coffee"));
-        } else if (spirit.equalsIgnoreCase("liqueur")) {
-            searchTerms.addAll(Arrays.asList("liqueur", "liqueur 43", "amaretto", "limoncello"));
-        } else if (spirit.equalsIgnoreCase("bitter")) {
-            searchTerms.addAll(Arrays.asList("aperol", "campari"));
-        } else {
-            searchTerms.add(spirit);
-        }
+    public PageResponse<DrinkDTO> getFilteredDrinks(
+            String spirit,
+            Integer sweetness,
+            Integer spiritForwardScore,
+            int page,
+            int size,
+            String sortBy,
+            String direction) {
 
         Pageable pageable = buildPageable(page, size, sortBy, direction);
-        Page<Drink> drinks = drinkRepository.findBySweetnessScoreAndDrinkIngredientsIngredientNameInIgnoreCase(
-                sweetness, searchTerms, pageable
-        );
+        boolean hasSpirit = spirit != null && !spirit.isBlank();
+        List<String> terms = hasSpirit ? expandSpiritTerms(spirit.trim()) : null;
+
+        Page<Drink> drinks;
+        if (hasSpirit && sweetness != null) {
+            drinks = drinkRepository.findBySweetnessScoreAndDrinkIngredientsIngredientNameInIgnoreCase(
+                    sweetness, terms, pageable
+            );
+        } else if (hasSpirit) {
+            drinks = drinkRepository.findByDrinkIngredientsIngredientNameInIgnoreCase(terms, pageable);
+        } else if (sweetness != null && spiritForwardScore != null) {
+            drinks = drinkRepository.findBySweetnessScoreAndSpiritForwardScore(sweetness, spiritForwardScore, pageable);
+        } else if (sweetness != null) {
+            drinks = drinkRepository.findBySweetnessScore(sweetness, pageable);
+        } else if (spiritForwardScore != null) {
+            drinks = drinkRepository.findBySpiritForwardScore(spiritForwardScore, pageable);
+        } else {
+            drinks = drinkRepository.findAll(pageable);
+        }
+
         return toPageResponse(drinks);
     }
 
@@ -139,6 +153,29 @@ public class DrinkService {
                 .orElseThrow(() -> new DrinkNotFoundException("No drinks found"));
     }
 
+    private List<String> expandSpiritTerms(String spirit) {
+        List<String> searchTerms = new ArrayList<>();
+
+        if (spirit.equalsIgnoreCase("whiskey")) {
+            searchTerms.addAll(Arrays.asList(
+                    "whiskey", "bourbon", "rye", "scotch",
+                    "rye whiskey", "scottish whiskey", "Single malt scottish whiskey"
+            ));
+        } else if (spirit.equalsIgnoreCase("rum")) {
+            searchTerms.addAll(Arrays.asList("white rum", "dark rum", "rum"));
+        } else if (spirit.equalsIgnoreCase("coffee")) {
+            searchTerms.addAll(Arrays.asList("espresso", "cold-brew", "coffee"));
+        } else if (spirit.equalsIgnoreCase("liqueur")) {
+            searchTerms.addAll(Arrays.asList("liqueur", "liqueur 43", "amaretto", "limoncello"));
+        } else if (spirit.equalsIgnoreCase("bitter")) {
+            searchTerms.addAll(Arrays.asList("aperol", "campari"));
+        } else {
+            searchTerms.add(spirit);
+        }
+
+        return searchTerms;
+    }
+
     private Pageable buildPageable(int page, int size, String sortBy, String direction) {
         int safePage = Math.max(page, 0);
         int safeSize = (size <= 0) ? DEFAULT_PAGE_SIZE : Math.min(size, MAX_PAGE_SIZE);
@@ -151,7 +188,12 @@ public class DrinkService {
                 ? Sort.Direction.DESC
                 : Sort.Direction.ASC;
 
-        return PageRequest.of(safePage, safeSize, Sort.by(safeDirection, safeField));
+        Sort sort = Sort.by(safeDirection, safeField);
+        if (!"id".equals(safeField)) {
+            sort = sort.and(Sort.by(Sort.Direction.ASC, "id"));
+        }
+
+        return PageRequest.of(safePage, safeSize, sort);
     }
 
     private PageResponse<DrinkDTO> toPageResponse(Page<Drink> page) {

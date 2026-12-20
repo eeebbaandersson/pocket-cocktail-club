@@ -62,15 +62,24 @@ public class DrinkController {
     }
 
     @GetMapping("/filter/combined")
-    public PageResponse<DrinkDTO> getSpiritAndSweetness(
-            @RequestParam String spirit,
-            @RequestParam Integer sweetness,
+    public PageResponse<DrinkDTO> getCombinedFilter(
+            @RequestParam(required = false) String spirit,
+            @RequestParam(required = false) Integer sweetness,
+            @RequestParam(required = false) Integer spiritForwardScore,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "name") String sortBy,
             @RequestParam(defaultValue = "asc") String direction
     ) {
-        return drinkService.getSpiritAndSweetness(spirit, sweetness, page, size, sortBy, direction);
+        return drinkService.getFilteredDrinks(
+                spirit,
+                sweetness,
+                spiritForwardScore,
+                page,
+                size,
+                sortBy,
+                direction
+        );
     }
 
     @GetMapping("/search/ingredients")

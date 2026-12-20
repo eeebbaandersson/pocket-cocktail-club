@@ -1,9 +1,30 @@
-let allDrinks = [];
+const PAGE_SIZE = 20;
+
+let currentDisplayedDrinks = [];
+let currentResultsTitle = 'Recipes';
+let currentPage = 0;
+let totalElements = 0;
+let hasNextPage = false;
+let isLoadingPage = false;
+
 let currentSelectedSpirit = null;
 let currentSweetnessValue = null;
 let currentSpiritForwardValue = null;
 let resultOperation = 0;
 let hasFilterError = false;
+
+let matchCountTimer = null;
+let matchCountAbortController = null;
+let matchCountOperation = 0;
+
+let activeQuery = {
+    type: 'all', // 'all' | 'search' | 'ingredient' | 'ingredients' | 'category' | 'spirit' | 'spirit-forward' | 'combined'
+    value: null,
+    names: null,
+    spirit: null,
+    sweetness: null,
+    spiritForward: null
+};
 
 document.addEventListener('DOMContentLoaded', async () => {
     const searchInput = document.getElementById('searchInput');
@@ -24,8 +45,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const sortSelect = document.getElementById('sortSelect');
     const backToTopBtn = document.getElementById('backToTopBtn');
+    const loadMoreBtn = ensureLoadMoreButton();
 
-    await loadAllDrinks();
+    await fetchDrinksPage({ reset: true, page: 0, applyUrlCategory: true });
 
     if (searchInput) {
         searchInput.addEventListener('keypress', (e) => {
@@ -47,7 +69,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 this.classList.add('active');
                 currentSelectedSpirit = this.innerText.trim().toLowerCase();
             }
-            updateButtonCounter();
+            scheduleMatchCountUpdate();
         });
     });
 
@@ -56,7 +78,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             currentSweetnessValue = Number(this.value);
             if (sweetnessContainer) sweetnessContainer.dataset.active = 'true';
             if (sweetnessValueEl) sweetnessValueEl.textContent = currentSweetnessValue;
-            updateButtonCounter();
+            scheduleMatchCountUpdate();
         });
     }
 
@@ -65,7 +87,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             currentSpiritForwardValue = Number(this.value);
             if (spiritForwardContainer) spiritForwardContainer.dataset.active = 'true';
             if (spiritForwardValueEl) spiritForwardValueEl.textContent = currentSpiritForwardValue;
-            updateButtonCounter();
+            scheduleMatchCountUpdate();
         });
     }
 
@@ -73,135 +95,181 @@ document.addEventListener('DOMContentLoaded', async () => {
         resetFilterButton.addEventListener('click', handleResetFilter);
     }
 
-
     if (surpriseBtn) {
         surpriseBtn.addEventListener('click', handleRandomDrink);
     }
 
     if (showResultButton) {
         showResultButton.addEventListener('click', async () => {
-            const hasActiveFilter = Boolean(
-                currentSelectedSpirit ||
-                currentSweetnessValue !== null ||
-                currentSpiritForwardValue !== null
-            );
-
-            if (!hasActiveFilter) return;
-
-            const operation = ++resultOperation;
-            let matches = getFilteredMatches();
-
-            if (!currentSelectedSpirit &&
-                currentSweetnessValue === null &&
-                currentSpiritForwardValue !== null) {
-                try {
-                    const res = await fetch(
-                        `/api/drinks/spirit-forward?spiritForwardScore=${currentSpiritForwardValue}`
-                    );
-                    if (!res.ok) {
-                        const message = await extractErrorMessage(
-                            res,
-                            'Could not filter drinks by spirit-forward score.'
-                        );
-                        throw new Error(message);
-                    }
-                    matches = await res.json();
-                } catch (err) {
-                    console.error('Failed to fetch spirit-forward drinks:', err);
-                    if (operation !== resultOperation) return;
-
-                    hasFilterError = true;
-                    clearCategorySelection();
-                    const grid = document.getElementById('drinkDisplay');
-                    if (grid) {
-                        grid.innerHTML = `<p class="error-msg">${escapeHtml(err.message)}</p>`;
-                    }
-
-                    const resultsText = document.getElementById('resultsText');
-                    if (resultsText) {
-                        resultsText.textContent = 'Could not filter recipes.';
-                    }
-
-                    scrollToResults();
-                    return;
-                }
-            }
-
-            if (operation !== resultOperation) return;
+            const spec = getPanelFilterSpec();
+            if (!spec) return;
 
             clearCategorySelection();
-            renderDrinkGrid(matches);
-            scrollToResults();
+            activeQuery = spec;
+            currentResultsTitle = buildFilterTitle();
+            await fetchDrinksPage({ reset: true, page: 0, scroll: true });
         });
     }
 
     if (sortSelect) {
-        sortSelect.addEventListener('change', (e) => {
+        sortSelect.addEventListener('change', async () => {
             if (hasFilterError) return;
-            sortAndRenderCurrent(e.target.value);
+            await fetchDrinksPage({ reset: true, page: 0 });
         });
     }
 
     const categoryChips = document.querySelectorAll('.category-chip');
-
     categoryChips.forEach(chip => {
-        chip.addEventListener('click', function() {
-            const selectedCategory = this.dataset.category.toLowerCase();
+        chip.addEventListener('click', async function () {
+            const selectedCategory = (this.dataset.category || this.textContent).trim();
             const wasActive = this.classList.contains('active');
-
 
             categoryChips.forEach(c => c.classList.remove('active'));
 
             if (wasActive) {
-               currentDisplayedDrinks = [...allDrinks];
+                activeQuery = { type: 'all' };
                 currentResultsTitle = 'Recipes';
-
-               const currentSort = sortSelect ? sortSelect.value : 'name-asc';
-               sortAndRenderCurrent(currentSort);
             } else {
                 this.classList.add('active');
-
-                const filtered = allDrinks.filter(drink =>
-                    drink.categories && drink.categories.some(c => c.toLowerCase() === selectedCategory)
-                );
-
-               currentDisplayedDrinks = [...filtered];
-               currentResultsTitle = `Category: ${this.innerText.trim()}`;
-
-               const currentSort = sortSelect ? sortSelect.value : 'name-asc';
-
-               sortAndRenderCurrent(currentSort);
-
+                activeQuery = { type: 'category', value: selectedCategory };
+                currentResultsTitle = `Category: ${this.innerText.trim()}`;
             }
+
+            await fetchDrinksPage({ reset: true, page: 0 });
         });
     });
 
-    if (backToTopBtn) {
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 600) {
-                backToTopBtn.classList.add('visible');
-            } else {
-                backToTopBtn.classList.remove('visible');
-            }
-        });
-
-        backToTopBtn.addEventListener('click', () => {
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
+    if (loadMoreBtn) {
+        loadMoreBtn.addEventListener('click', async () => {
+            if (!hasNextPage || isLoadingPage) return;
+            await fetchDrinksPage({ reset: false, page: currentPage + 1 });
         });
     }
 
+    if (backToTopBtn) {
+        window.addEventListener('scroll', () => {
+            backToTopBtn.classList.toggle('visible', window.scrollY > 600);
+        });
 
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
 });
 
-/* --- API & DATA HÄMTNING --- */
+/* --- API & PAGINERING --- */
 
-async function loadAllDrinks() {
+function getSortParams() {
+    const sortSelect = document.getElementById('sortSelect');
+    const value = sortSelect ? sortSelect.value : 'name-asc';
+
+    switch (value) {
+        case 'name-desc':
+            return { sortBy: 'name', direction: 'desc' };
+        case 'sweetness-asc':
+            return { sortBy: 'sweetnessScore', direction: 'asc' };
+        case 'sweetness-desc':
+            return { sortBy: 'sweetnessScore', direction: 'desc' };
+        case 'name-asc':
+        default:
+            return { sortBy: 'name', direction: 'asc' };
+    }
+}
+
+function getPanelFilterSpec() {
+    const hasSpirit = Boolean(currentSelectedSpirit);
+    const hasSweetness = currentSweetnessValue !== null;
+    const hasSpiritForward = currentSpiritForwardValue !== null;
+    const activeCount = [hasSpirit, hasSweetness, hasSpiritForward].filter(Boolean).length;
+
+    if (activeCount === 0) return null;
+
+    if (activeCount === 1 && hasSpirit) {
+        return { type: 'spirit', spirit: currentSelectedSpirit };
+    }
+
+    if (activeCount === 1 && hasSpiritForward) {
+        return { type: 'spirit-forward', spiritForward: currentSpiritForwardValue };
+    }
+
+    return {
+        type: 'combined',
+        spirit: currentSelectedSpirit,
+        sweetness: currentSweetnessValue,
+        spiritForward: currentSpiritForwardValue
+    };
+}
+
+function buildEndpointUrl(page, size = PAGE_SIZE, query = activeQuery) {
+    const { sortBy, direction } = getSortParams();
+    const params = new URLSearchParams({
+        page: String(page),
+        size: String(size),
+        sortBy,
+        direction
+    });
+
+    if (query.type === 'search' && query.value) {
+        params.set('name', query.value);
+        return `/api/drinks?${params.toString()}`;
+    }
+
+    if (query.type === 'ingredient' && query.value) {
+        return `/api/drinks/ingredient/${encodeURIComponent(query.value)}?${params.toString()}`;
+    }
+
+    if (query.type === 'ingredients' && Array.isArray(query.names) && query.names.length > 0) {
+        query.names.forEach(name => params.append('names', name));
+        return `/api/drinks/search/ingredients?${params.toString()}`;
+    }
+
+    if (query.type === 'category' && query.value) {
+        return `/api/drinks/category/${encodeURIComponent(query.value)}?${params.toString()}`;
+    }
+
+    if (query.type === 'spirit' && query.spirit) {
+        return `/api/drinks/ingredient/${encodeURIComponent(query.spirit)}?${params.toString()}`;
+    }
+
+    if (query.type === 'spirit-forward' && query.spiritForward !== null) {
+        params.set('spiritForwardScore', String(query.spiritForward));
+        return `/api/drinks/spirit-forward?${params.toString()}`;
+    }
+
+    if (query.type === 'combined') {
+        if (query.spirit) params.set('spirit', query.spirit);
+        if (query.sweetness !== null && query.sweetness !== undefined) {
+            params.set('sweetness', String(query.sweetness));
+        }
+        if (query.spiritForward !== null && query.spiritForward !== undefined) {
+            params.set('spiritForwardScore', String(query.spiritForward));
+        }
+        return `/api/drinks/filter/combined?${params.toString()}`;
+    }
+
+    return `/api/drinks?${params.toString()}`;
+}
+
+async function fetchDrinksPage({ reset = true, page = 0, scroll = false, applyUrlCategory = false } = {}) {
+    if (applyUrlCategory) {
+        const urlCategory = getCategoryFromUrl();
+        if (urlCategory) {
+            activateCategoryChip(urlCategory);
+            activeQuery = { type: 'category', value: urlCategory };
+            currentResultsTitle = `Category: ${urlCategory}`;
+            window.history.replaceState({}, '', 'index.html');
+            scroll = true;
+        }
+    }
+
+    const operation = ++resultOperation;
+    isLoadingPage = true;
+    updateLoadMoreButton();
+
     const grid = document.getElementById('drinkDisplay');
     try {
-        const response = await fetch('/api/drinks');
+        const url = buildEndpointUrl(page, PAGE_SIZE, activeQuery);
+        const response = await fetch(url);
         if (!response.ok) {
             const message = await extractErrorMessage(
                 response,
@@ -210,114 +278,150 @@ async function loadAllDrinks() {
             throw new Error(message);
         }
 
-        allDrinks = await response.json();
-        currentDisplayedDrinks = [...allDrinks];
-        currentResultsTitle = 'Recipes';
+        const data = await response.json();
+        if (operation !== resultOperation) return;
 
-        sortAndRenderCurrent('name-asc');
-        updateButtonCounter();
-        applyCategoryFromUrl();
+        const pageItems = Array.isArray(data.content) ? data.content : [];
+        currentPage = typeof data.page === 'number' ? data.page : page;
+        totalElements = typeof data.totalElements === 'number' ? data.totalElements : pageItems.length;
+        hasNextPage = Boolean(data.hasNext);
+
+        const appendFromIndex = reset ? 0 : currentDisplayedDrinks.length;
+        currentDisplayedDrinks = reset
+            ? [...pageItems]
+            : [...currentDisplayedDrinks, ...pageItems];
+
+        hasFilterError = false;
+        renderDrinkGrid(currentDisplayedDrinks, currentResultsTitle, { appendFromIndex, reset });
+
+        if (scroll) scrollToResults();
     } catch (error) {
         console.error('Error loading drinks:', error);
-        if (grid) {
-            const safeMessage = escapeHtml(error.message || 'Could not fetch drink recipes.');
-            grid.innerHTML = `<p class="error-msg">${safeMessage}</p>`;
+        if (operation !== resultOperation) return;
+
+        hasFilterError = true;
+        hasNextPage = false;
+        if (grid && reset) {
+            grid.innerHTML = `<p class="error-msg">${escapeHtml(error.message || 'Could not fetch drink recipes.')}</p>`;
+        }
+        const resultsText = document.getElementById('resultsText');
+        if (resultsText) {
+            resultsText.textContent = 'Could not fetch recipes.';
+        }
+    } finally {
+        if (operation === resultOperation) {
+            isLoadingPage = false;
+            updateLoadMoreButton();
         }
     }
+}
+
+function scheduleMatchCountUpdate() {
+    const showResultButton = document.getElementById('showResultsButton');
+    if (!showResultButton) return;
+
+    clearTimeout(matchCountTimer);
+    if (matchCountAbortController) {
+        matchCountAbortController.abort();
+        matchCountAbortController = null;
+    }
+
+    const spec = getPanelFilterSpec();
+    if (!spec) {
+        showResultButton.innerText = 'Show Matches';
+        showResultButton.disabled = true;
+        showResultButton.style.opacity = '0.5';
+        return;
+    }
+
+    showResultButton.innerText = 'Show Matches';
+    showResultButton.disabled = false;
+    showResultButton.style.opacity = '1';
+
+    const operation = ++matchCountOperation;
+
+    matchCountTimer = setTimeout(async () => {
+        const controller = new AbortController();
+        matchCountAbortController = controller;
+
+        try {
+            const url = buildEndpointUrl(0, 1, spec);
+            const response = await fetch(url, { signal: controller.signal });
+            if (!response.ok) return;
+
+            const data = await response.json();
+            if (operation !== matchCountOperation) return;
+
+            const count = typeof data.totalElements === 'number' ? data.totalElements : 0;
+            showResultButton.innerText = count > 0 ? `Show Matches (${count})` : 'No matches found';
+            showResultButton.disabled = count === 0;
+            showResultButton.style.opacity = count > 0 ? '1' : '0.3';
+        } catch (error) {
+            if (error.name !== 'AbortError') {
+                console.error('Could not fetch match count:', error);
+            }
+        }
+    }, 180);
 }
 
 /* --- SÖK & FILTERLOGIK --- */
 
-function handleSearch() {
+async function handleSearch() {
     const searchInput = document.getElementById('searchInput');
     if (!searchInput) return;
 
     clearCategorySelection();
-    const rawQuery = searchInput.value.trim().toLowerCase();
+    const rawQuery = searchInput.value.trim();
 
     if (!rawQuery) {
-        renderDrinkGrid(allDrinks, 'Recipes');
+        activeQuery = { type: 'all' };
+        currentResultsTitle = 'Recipes';
+        await fetchDrinksPage({ reset: true, page: 0, scroll: true });
         return;
     }
-    const searchTerms = rawQuery
-            .split(',')
-            .map(term => term.trim())
-            .filter(term => term.length > 0);
 
-        const results = allDrinks.filter(drink => {
-            return searchTerms.every(term => {
-                const nameMatch = drink.name.toLowerCase().includes(term);
-                const categoryMatch = drink.categories && drink.categories.some(c => c.toLowerCase().includes(term));
-                const ingredientMatch = drink.ingredients && drink.ingredients.some(i => i.name.toLowerCase().includes(term));
+    const terms = rawQuery
+        .split(',')
+        .map(term => term.replace(/,+$/g, '').trim())
+        .filter(Boolean);
 
-                return nameMatch || categoryMatch || ingredientMatch;
-            });
-        });
+    if (terms.length === 0) {
+        activeQuery = { type: 'all' };
+        currentResultsTitle = 'Recipes';
+        await fetchDrinksPage({ reset: true, page: 0, scroll: true });
+        return;
+    }
 
-    renderDrinkGrid(results, `Result for "${rawQuery}"`);
-    scrollToResults();
+    if (terms.length > 1) {
+        activeQuery = { type: 'ingredients', names: terms };
+        currentResultsTitle = `Result for "${terms.join(', ')}"`;
+        await fetchDrinksPage({ reset: true, page: 0, scroll: true });
+        return;
+    }
+
+    const term = terms[0];
+    const searchOperation = resultOperation;
+    currentResultsTitle = `Result for "${term}"`;
+
+    // Försök först med namnsökning
+    activeQuery = { type: 'search', value: term };
+    await fetchDrinksPage({ reset: true, page: 0, scroll: true });
+
+    // Fallback till ingredienssökning
+    if (!hasFilterError && resultOperation === searchOperation + 1 && totalElements === 0) {
+        activeQuery = { type: 'ingredient', value: term };
+        await fetchDrinksPage({ reset: true, page: 0, scroll: true });
+    }
 }
 
-function getFilteredMatches() {
-    const hasSpirit = Boolean(currentSelectedSpirit);
-    const hasSweetness = currentSweetnessValue !== null;
-    const hasSpiritForward = currentSpiritForwardValue !== null;
-
-    if (!hasSpirit && !hasSweetness && !hasSpiritForward) return [];
-
-    return allDrinks.filter(drink => {
-        let matches = true;
-
-        if (hasSpirit) {
-            let searchTerms = [];
-            const selected = currentSelectedSpirit.toLowerCase();
-
-            if (selected === "whiskey") {
-                searchTerms = ["whiskey", "bourbon", "rye", "scotch", "rye whiskey", "scottish whiskey", "single malt scottish whiskey"];
-            } else if (selected === "rum") {
-                searchTerms = ["white rum", "dark rum", "rum"];
-            } else if (selected === "coffee") {
-                searchTerms = ["espresso", "cold-brew", "coffee"];
-            } else if (selected === "liqueur") {
-                searchTerms = ["liqueur", "liqueur 43", "amaretto", "limoncello"];
-            } else if (selected === "bitter") {
-                searchTerms = ["aperol", "campari"];
-            } else {
-                searchTerms = [selected];
-            }
-
-            const spiritMatch = drink.ingredients.some(ing => {
-                const ingName = ing.name.toLowerCase();
-                return searchTerms.some(term => new RegExp(`\\b${term}\\b`, 'i').test(ingName));
-            });
-
-            matches = matches && spiritMatch;
-        }
-
-        if (hasSweetness) {
-            const sweetness = drink.sweetnessScore ?? drink.sweetness_score;
-            matches = matches && Number(sweetness) === Number(currentSweetnessValue);
-        }
-
-        if (hasSpiritForward) {
-            const spiritForward = drink.spiritForwardScore ?? drink.spirit_forward_score;
-            matches = matches && Number(spiritForward) === Number(currentSpiritForwardValue);
-        }
-
-        return matches;
-    });
-}
-
-function handleResetFilter() {
+async function handleResetFilter() {
     const searchInput = document.getElementById('searchInput');
     if (searchInput) searchInput.value = '';
 
-    const spiritButtons = document.querySelectorAll('.spirit-btn');
-    spiritButtons.forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.spirit-btn').forEach(btn => btn.classList.remove('active'));
     currentSelectedSpirit = null;
 
-    const categoryChips = document.querySelectorAll('.category-chip');
-    categoryChips.forEach(chip => chip.classList.remove('active'));
+    clearCategorySelection();
 
     const slider = document.getElementById('sweetnessSlider');
     const sweetnessValueEl = document.getElementById('sweetnessValue');
@@ -337,47 +441,58 @@ function handleResetFilter() {
     if (spiritForwardSlider) spiritForwardSlider.value = 3;
     if (spiritForwardValueEl) spiritForwardValueEl.textContent = '–';
 
-    currentDisplayedDrinks = [...allDrinks];
+    activeQuery = { type: 'all' };
     currentResultsTitle = 'Recipes';
-    const sortSelect = document.getElementById('sortSelect');
-    const currentSort = sortSelect ? sortSelect.value : 'name-asc';
-    sortAndRenderCurrent(currentSort);
-
-    updateButtonCounter();
+    scheduleMatchCountUpdate();
+    await fetchDrinksPage({ reset: true, page: 0 });
 }
 
+async function handleRandomDrink() {
+    try {
+        const res = await fetch('/api/drinks/random');
+        if (!res.ok) throw new Error('Could not fetch random drink.');
+        const randomDrink = await res.json();
+
+        clearCategorySelection();
+        hasNextPage = false;
+        currentDisplayedDrinks = [randomDrink];
+        totalElements = 1;
+        renderDrinkGrid(currentDisplayedDrinks, `Result: ${randomDrink.name}`, { reset: true });
+        updateLoadMoreButton();
+        scrollToResults();
+    } catch (err) {
+        console.error(err);
+    }
+}
 
 /* --- PRESENTATION & RENDERING --- */
-
-let currentDisplayedDrinks = [];
-let currentResultsTitle = 'Recipes';
-
 
 function clearCategorySelection() {
     document.querySelectorAll('.category-chip.active')
         .forEach(chip => chip.classList.remove('active'));
 }
 
-function renderDrinkGrid(drinks, customTitle = null) {
-    hasFilterError = false;
-    ++resultOperation;
-    currentDisplayedDrinks = [...drinks];
+function buildFilterTitle() {
     const parts = [];
     if (currentSelectedSpirit) parts.push(currentSelectedSpirit.toUpperCase());
     if (currentSweetnessValue !== null) parts.push(`Sweetness ${currentSweetnessValue}`);
     if (currentSpiritForwardValue !== null) parts.push(`Spirit Forward ${currentSpiritForwardValue}`);
+    return parts.length > 0 ? parts.join(' • ') : 'Recipes';
+}
 
-    currentResultsTitle = customTitle ?? (parts.length > 0 ? parts.join(' • ') : 'Recipes');
-
-
+function renderDrinkGrid(drinks, title, { reset = true, appendFromIndex = 0 } = {}) {
     const grid = document.getElementById('drinkDisplay');
     const resultsText = document.getElementById('resultsText');
-
     if (!grid) return;
-    grid.innerHTML = '';
 
     if (resultsText) {
-        resultsText.innerText = `${currentResultsTitle} (${drinks.length})`;
+        resultsText.textContent = totalElements > drinks.length
+            ? `${title} (${drinks.length} of ${totalElements})`
+            : `${title} (${totalElements})`;
+    }
+
+    if (reset) {
+        grid.innerHTML = '';
     }
 
     if (drinks.length === 0) {
@@ -385,48 +500,48 @@ function renderDrinkGrid(drinks, customTitle = null) {
         return;
     }
 
-    drinks.forEach(drink => {
+    const itemsToRender = reset ? drinks : drinks.slice(appendFromIndex);
+    itemsToRender.forEach(drink => {
         const card = document.createElement('article');
         card.className = 'recipe-card';
 
         const categoriesHtml = drink.categories && drink.categories.length > 0
-            ? drink.categories.map(cat => `<span class="category-badge">${cat}</span>`).join('')
+            ? drink.categories.map(cat => `<span class="category-badge">${escapeHtml(cat)}</span>`).join('')
             : `<span class="category-badge" style="visibility: hidden;">&nbsp;</span>`;
 
         const ingredientsFormatted = drink.ingredients && drink.ingredients.length > 0
-            ? drink.ingredients.map(ing => ing.name).join(' \u2011 ') : '';
+            ? drink.ingredients.map(ing => ing.name).join(' \u2011 ')
+            : '';
 
         const drinkImageSrc = drink.imageUrl?.trim();
 
         card.innerHTML = `
-    <div class="card-media ${drinkImageSrc ? '' : 'is-fallback'}">
-        ${drinkImageSrc ? `
-            <img
-                src="${escapeHtml(drinkImageSrc)}"
-                alt="${escapeHtml(drink.name)}"
-                class="card-img"
-                loading="lazy"
-                onerror="this.closest('.card-media').classList.add('is-fallback'); this.remove();"
-            />
-        ` : ''}
-        <span class="card-media-placeholder" aria-hidden="true">IMG</span>
-    </div>
-    <div class="card-content">
-        <div class="card-top">
-            <div class="category-placeholder" style="display: flex; gap: 6px; flex-wrap: wrap;">
-                ${categoriesHtml}
+            <div class="card-media ${drinkImageSrc ? '' : 'is-fallback'}">
+                ${drinkImageSrc ? `
+                    <img
+                        src="${escapeHtml(drinkImageSrc)}"
+                        alt="${escapeHtml(drink.name)}"
+                        class="card-img"
+                        loading="lazy"
+                        onerror="this.closest('.card-media').classList.add('is-fallback'); this.remove();"
+                    />
+                ` : ''}
+                <span class="card-media-placeholder" aria-hidden="true">IMG</span>
             </div>
-            <h3>${drink.name}</h3>
-        </div>
-
-        <p class="card-ingredients">${ingredientsFormatted}</p>
-
-        <div class="tag-row card-scores">
-            <span class="sweetness-score">Sweetness: ${drink.sweetnessScore}</span>
-            <span class="spirit-forward-score">Spirit forward: ${drink.spiritForwardScore}</span>
-        </div>
-    </div>
-`;
+            <div class="card-content">
+                <div class="card-top">
+                    <div class="category-placeholder" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                        ${categoriesHtml}
+                    </div>
+                    <h3>${escapeHtml(drink.name)}</h3>
+                </div>
+                <p class="card-ingredients">${escapeHtml(ingredientsFormatted)}</p>
+                <div class="tag-row card-scores">
+                    <span class="sweetness-score">Sweetness: ${drink.sweetnessScore}</span>
+                    <span class="spirit-forward-score">Spirit forward: ${drink.spiritForwardScore}</span>
+                </div>
+            </div>
+        `;
 
         card.addEventListener('click', () => {
             const drinkName = encodeURIComponent(drink.name);
@@ -435,72 +550,53 @@ function renderDrinkGrid(drinks, customTitle = null) {
 
         grid.append(card);
     });
-
 }
 
-function sortAndRenderCurrent(sortType) {
-    let sorted = [...currentDisplayedDrinks];
+function ensureLoadMoreButton() {
+    let btn = document.getElementById('loadMoreBtn');
+    if (btn) return btn;
 
-    if (sortType === 'name-asc') {
-        sorted.sort((a, b) => a.name.localeCompare(b.name));
-    } else if (sortType === 'name-desc') {
-        sorted.sort((a, b) => b.name.localeCompare(a.name));
-    } else if (sortType === 'sweetness-asc') {
-        sorted.sort((a, b) => a.sweetnessScore - b.sweetnessScore);
-    } else if (sortType === 'sweetness-desc') {
-        sorted.sort((a, b) => b.sweetnessScore - a.sweetnessScore);
-    }
+    const grid = document.getElementById('drinkDisplay');
+    if (!grid || !grid.parentElement) return null;
 
-    renderDrinkGrid(sorted, currentResultsTitle);
+    btn = document.createElement('button');
+    btn.id = 'loadMoreBtn';
+    btn.type = 'button';
+    btn.className = 'load-more-btn';
+    btn.textContent = 'Load more';
+    btn.style.display = 'none';
+    grid.parentElement.appendChild(btn);
+    return btn;
 }
 
-function handleRandomDrink() {
-    if (!allDrinks || allDrinks.length === 0) return;
+function updateLoadMoreButton() {
+    const btn = document.getElementById('loadMoreBtn');
+    if (!btn) return;
 
-    clearCategorySelection();
-    const randomIndex = Math.floor(Math.random() * allDrinks.length);
-    const randomDrink = allDrinks[randomIndex];
-
-    renderDrinkGrid([randomDrink], `Result: ${randomDrink.name}`);
-
-    scrollToResults();
+    btn.style.display = hasNextPage ? '' : 'none';
+    btn.disabled = isLoadingPage || !hasNextPage;
+    btn.textContent = isLoadingPage ? 'Loading...' : 'Load more';
 }
 
-function applyCategoryFromUrl() {
+function getCategoryFromUrl() {
     const params = new URLSearchParams(window.location.search);
     const categoryParam = params.get('category');
-    if (!categoryParam || !allDrinks || allDrinks.length === 0) return;
+    return categoryParam ? categoryParam.trim() : null;
+}
 
-    const targetCategory = categoryParam.trim().toLowerCase();
-    const categoryChips = document.querySelectorAll('.category-chip');
-    const matchingChip = Array.from(categoryChips).find(
-        chip => (chip.dataset.category || chip.textContent).trim().toLowerCase() === targetCategory
-    );
-
-    if (!matchingChip) return;
-
-    categoryChips.forEach(c => c.classList.remove('active'));
-    matchingChip.classList.add('active');
-
-    const filtered = allDrinks.filter(drink =>
-        drink.categories && drink.categories.some(c => c.toLowerCase() === targetCategory)
-    );
-
-    currentDisplayedDrinks = [...filtered];
-    currentResultsTitle = `Category: ${matchingChip.innerText.trim()}`;
-    const sortSelect = document.getElementById('sortSelect');
-    const currentSort = sortSelect ? sortSelect.value : 'name-asc';
-    sortAndRenderCurrent(currentSort);
-
-    window.history.replaceState({}, '', 'index.html');
-    scrollToResults();
+function activateCategoryChip(categoryName) {
+    const target = categoryName.toLowerCase();
+    document.querySelectorAll('.category-chip').forEach(chip => {
+        const chipValue = (chip.dataset.category || chip.textContent).trim().toLowerCase();
+        chip.classList.toggle('active', chipValue === target);
+    });
 }
 
 /* --- HELPERS --- */
 
 function escapeHtml(text) {
     const div = document.createElement('div');
-    div.textContent = text;
+    div.textContent = text ?? '';
     return div.innerHTML;
 }
 
@@ -511,38 +607,14 @@ async function extractErrorMessage(response, fallbackMessage) {
             return errorBody.message;
         }
     } catch {
-        // Svaret var inte giltig JSON – använd fallback
+        // Ignorera ogiltig JSON
     }
     return fallbackMessage;
-}
-
-function updateButtonCounter() {
-    const showResultButton = document.getElementById('showResultsButton');
-    if (!showResultButton || !allDrinks || allDrinks.length === 0) return;
-
-    if (!currentSelectedSpirit && currentSweetnessValue === null && currentSpiritForwardValue === null) {
-        showResultButton.innerText = "Show Matches";
-        showResultButton.disabled = true;
-        showResultButton.style.opacity = "0.5";
-        return;
-    }
-
-    const matches = getFilteredMatches();
-
-    if (matches.length > 0) {
-        showResultButton.innerText = `Show Matches (${matches.length})`;
-        showResultButton.disabled = false;
-        showResultButton.style.opacity = "1";
-    } else {
-        showResultButton.innerText = "No matches found";
-        showResultButton.disabled = true;
-        showResultButton.style.opacity = "0.3";
-    }
 }
 
 function scrollToResults() {
     const mainContent = document.querySelector('.main-content');
     if (mainContent) {
-        mainContent.scrollIntoView({behavior: 'smooth'});
+        mainContent.scrollIntoView({ behavior: 'smooth' });
     }
 }
