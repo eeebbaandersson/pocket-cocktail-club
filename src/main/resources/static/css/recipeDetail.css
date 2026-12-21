@@ -56,7 +56,7 @@ body {
     object-fit: cover;
     object-position: 50% 35%;
     display: block;
-    filter: none;
+    filter: saturate(0.82) contrast(0.92) brightness(0.92);
 }
 
 .recipe-hero-placeholder {
@@ -159,7 +159,7 @@ body {
 
 .recipe-title {
     font-size: 2.1rem;
-    margin: 0 0 16px 0;
+    margin: 5px 0 16px 0;
     font-weight: 800;
     letter-spacing: 0.02em;
     text-transform: uppercase;
@@ -258,7 +258,7 @@ body {
 
 .ingredients-list li {
     margin-bottom: 5px;
-    font-size: 0.95rem;
+    font-size: 1rem;
     line-height: 1.5;
     color: rgba(255, 255, 255, 0.7);
 }
@@ -279,7 +279,7 @@ body {
 .instructions-text ol li {
     counter-increment: instruction-counter;
     margin-bottom: 10px;
-    font-size: 0.95rem;
+    font-size: 1rem;
     line-height: 1.5;
     color: rgba(255, 255, 255, 0.85);
     display: flex;
@@ -315,6 +315,28 @@ body {
     background: rgba(255, 255, 255, 0.15);
     border-color: rgba(255, 255, 255, 0.4);
     box-shadow: 0 0 15px rgba(255, 255, 255, 0.15);
+}
+
+.site-footer {
+    width: 100%;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-subtle);
+    text-align: center;
+}
+
+.footer-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    opacity: 0.9;
+}
+
+.footer {
+    font-size: 0.75rem;
+    opacity: 0.5;
 }
 
 /* --- DESKTOP/TABLET --- */
