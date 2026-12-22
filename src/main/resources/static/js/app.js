@@ -26,6 +26,8 @@ let activeQuery = {
     spiritForward: null
 };
 
+
+
 document.addEventListener('DOMContentLoaded', async () => {
     const searchInput = document.getElementById('searchInput');
     const searchBtn = document.querySelector('.search-submit-btn');
@@ -203,6 +205,16 @@ function getPanelFilterSpec() {
         sweetness: currentSweetnessValue,
         spiritForward: currentSpiritForwardValue
     };
+}
+
+function toSafeImageUrl(url) {
+    if (typeof url !== 'string') return null;
+    const trimmed = url.trim();
+    if (!trimmed) return null;
+    if (/^(https?:\/\/|\/|\.\/|\.\.\/|assets\/)/i.test(trimmed)) {
+        return trimmed;
+    }
+    return null;
 }
 
 function buildEndpointUrl(page, size = PAGE_SIZE, query = activeQuery) {
@@ -516,13 +528,13 @@ function renderDrinkGrid(drinks, title, { reset = true, appendFromIndex = 0 } = 
             ? drink.ingredients.map(ing => ing.name).join(' \u2011 ')
             : '';
 
-        const drinkImageSrc = drink.imageUrl?.trim();
+        const safeImageUrl = toSafeImageUrl(drink.imageUrl);
 
         card.innerHTML = `
-            <div class="card-media ${drinkImageSrc ? '' : 'is-fallback'}">
-                ${drinkImageSrc ? `
+            <div class="card-media ${safeImageUrl ? '' : 'is-fallback'}">
+                ${safeImageUrl ? `
                     <img
-                        src="${escapeHtml(drinkImageSrc)}"
+                        src="${escapeHtml(safeImageUrl)}"
                         alt="${escapeHtml(drink.name)}"
                         class="card-img"
                         loading="lazy"
