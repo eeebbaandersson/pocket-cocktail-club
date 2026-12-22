@@ -2,6 +2,10 @@ package org.example.drinkapi.storage;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.stream.Collectors;
+import org.springframework.web.util.UriUtils;
 
 
 @Component
@@ -17,8 +21,14 @@ public class ImageUrlResolver {
         if (imageKey == null || imageKey.isBlank() || publicBaseUrl.isEmpty()) {
             return null;
         }
+
         String normalizedBase = publicBaseUrl.replaceAll("/+$", "");
         String normalizedKey = imageKey.trim().replaceAll("^/+", "");
-        return normalizedBase + "/" + normalizedKey;
+
+        String encodedKey = Arrays.stream(normalizedKey.split("/", -1))
+                .map(segment -> UriUtils.encodePathSegment(segment, StandardCharsets.UTF_8))
+                .collect(Collectors.joining("/"));
+
+        return normalizedBase + "/" + encodedKey;
     }
 }
