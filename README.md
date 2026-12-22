@@ -38,7 +38,7 @@ Choosing a drink shouldn't be a guessing game—this app solves two everyday coc
 ---
 
 ## 🚀 Installation & setup
-Get the club running in two simple steps:
+Get the club running in three simple steps:
 
 ### 1. Clone and Enter
 ```bash
@@ -46,12 +46,19 @@ git clone https://github.com/eeebbaandersson/pocket-cocktail-club.git
 cd pocket-cocktail-club # <-- Make sure you are inside the project folder 
 ```
 
-### 2. Launch with Docker ⚡️
+### 2. Configure Environment Variables
+```bash
+cp .env.example .env
+```
+Fill in the required values in `.env` (especially `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` for MinIO and the application).
+
+
+### 3. Launch with Docker ⚡️
 ```bash
 docker compose up --build
 ```
 * **Application:** http://localhost:8080
-* **Note:** Database setup and initial drink data import (from `drink_data.json`) are handled automatically.
+* **Note:** Database setup, MinIO bucket initialization, and initial drink data import (from `drink_data.json`) are handled automatically.
 
 ---
 

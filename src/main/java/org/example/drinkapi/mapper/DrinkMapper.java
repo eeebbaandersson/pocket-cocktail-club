@@ -10,6 +10,7 @@ import org.example.drinkapi.model.DrinkIngredient;
 import org.example.drinkapi.model.Ingredient;
 import org.example.drinkapi.repository.CategoryRepository;
 import org.example.drinkapi.repository.IngredientRepository;
+import org.example.drinkapi.storage.ImageUrlResolver;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -17,10 +18,15 @@ public class DrinkMapper {
 
     private final CategoryRepository  categoryRepository;
     private final IngredientRepository ingredientRepository;
+    private final ImageUrlResolver imageUrlResolver;
 
-    public DrinkMapper(CategoryRepository categoryRepository, IngredientRepository ingredientRepository) {
+    public DrinkMapper(CategoryRepository categoryRepository,
+                       IngredientRepository ingredientRepository,
+                       ImageUrlResolver imageUrlResolver
+    ) {
         this.categoryRepository = categoryRepository;
         this.ingredientRepository = ingredientRepository;
+        this.imageUrlResolver = imageUrlResolver;
     }
 
 
@@ -30,6 +36,7 @@ public class DrinkMapper {
         dto.setName(drink.getName());
         dto.setSweetnessScore(drink.getSweetnessScore());
         dto.setSpiritForwardScore(drink.getSpiritForwardScore());
+        dto.setImageUrl(imageUrlResolver.resolve(drink.getImageKey()));
         dto.setInstructions(drink.getInstructions());
 
         dto.setCategories(drink.getCategories().stream()
@@ -55,6 +62,9 @@ public class DrinkMapper {
         drink.setInstructions(dto.getInstructions());
         drink.setSweetnessScore(dto.getSweetnessScore());
         drink.setSpiritForwardScore(dto.getSpiritForwardScore());
+
+        String imageKey = dto.getImageKey();
+        drink.setImageKey((imageKey == null || imageKey.isBlank()) ? null : imageKey.trim());
 
 
         // Handle categories

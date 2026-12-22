@@ -33,6 +33,9 @@ public class Drink {
     @Column(name = "spirit_forward_score")
     private Integer spiritForwardScore;
 
+    @Column(name = "image_key", length = 255, nullable = true)
+    private String imageKey;
+
     @OneToMany(mappedBy = "drink", cascade =  CascadeType.ALL, orphanRemoval = true)
     private List<DrinkIngredient> drinkIngredients = new ArrayList<>();
 

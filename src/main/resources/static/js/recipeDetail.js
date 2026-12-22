@@ -47,9 +47,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 });
 
+function toSafeImageUrl(url) {
+    if (typeof url !== 'string') return null;
+    const trimmed = url.trim();
+    if (!trimmed) return null;
+    if (/^(https?:\/\/|\/|\.\/|\.\.\/|assets\/)/i.test(trimmed)) {
+        return trimmed;
+    }
+    return null;
+}
+
 function escapeHtml(text) {
     const div = document.createElement('div');
-    div.textContent = String(text);
+    div.textContent = text ?? '';
     return div.innerHTML;
 }
 
@@ -88,7 +98,7 @@ function updateIngredientQuantities() {
 
     const ingredientItems = document.querySelectorAll('.ingredient-measure');
 
-    currentDrinkData.ingredients.forEach((ing,  index) => {
+    currentDrinkData.ingredients.forEach((ing, index) => {
         const measureSpan = ingredientItems[index];
         if (!measureSpan) return;
 
@@ -120,18 +130,13 @@ function renderFullRecipe(drink) {
         ? `${escapeHtml(words[0])} ${escapeHtml(words[1])}<br>${words.slice(2).map(escapeHtml).join(' ')}`
         : escapeHtml(drinkName);
 
-    const rawImageUrl = drink.imageUrl?.trim();
-    const drinkImageSrc = rawImageUrl
-        ? (rawImageUrl.startsWith('/') || /^https?:\/\//i.test(rawImageUrl)
-            ? rawImageUrl
-            : `/assets/${rawImageUrl}`)
-        : '';
+    const safeImageUrl = toSafeImageUrl(drink.imageUrl);
 
     content.innerHTML = `
-    <div class="recipe-hero-media ${drinkImageSrc ? '' : 'is-fallback'}">
-        ${drinkImageSrc ? `
+    <div class="recipe-hero-media ${safeImageUrl ? '' : 'is-fallback'}">
+        ${safeImageUrl ? `
             <img
-                src="${escapeHtml(drinkImageSrc)}"
+                src="${escapeHtml(safeImageUrl)}"
                 alt="${escapeHtml(drinkName)}"
                 class="recipe-hero-img"
                 onerror="this.closest('.recipe-hero-media').classList.add('is-fallback'); this.remove();"

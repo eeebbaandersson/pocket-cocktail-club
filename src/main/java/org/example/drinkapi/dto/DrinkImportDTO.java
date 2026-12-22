@@ -16,6 +16,9 @@ public class DrinkImportDTO {
     @JsonProperty("spirit_forward_score")
     private Integer spiritForwardScore;
 
+    @JsonProperty("image_key")
+    private String imageKey;
+
     @JsonProperty("categories")
     private List<String> categoryNames;
 
