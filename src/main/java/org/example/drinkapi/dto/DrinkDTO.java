@@ -7,6 +7,7 @@ import java.util.List;
 
 @Data
 public class DrinkDTO {
+    private Integer id;
     private String name;
     private Integer sweetnessScore;
     private Integer spiritForwardScore;

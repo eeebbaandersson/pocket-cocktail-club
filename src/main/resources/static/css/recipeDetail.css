@@ -56,7 +56,6 @@ body {
     object-fit: cover;
     object-position: 50% 35%;
     display: block;
-    /*filter: saturate(0.82) contrast(0.92) brightness(0.92);*/
     filter: none;
 }
 
