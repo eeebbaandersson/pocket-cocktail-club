@@ -1,16 +1,16 @@
 [
   // BITTER
   {
-    "name": "Negroni Spagliato",
+    "name": "Negroni Sbagliato",
     "sweetness_score": 0,
     "spirit_forward_score": 3,
     "categories": [],
     "ingredients": [
-      {"name": "Gin", "quantity": 30, "unit": "ml", "is_alcoholic": true},
+      {"name": "Campari", "quantity": 30, "unit": "ml", "is_alcoholic": true},
       {"name": "Sweet vermouth", "quantity": 30, "unit": "ml", "is_alcoholic": true},
-      {"name": "Prosecco", "quantity": 30, "unit": "ml", "is_alcoholic": false}
+      {"name": "Prosecco", "quantity": 30, "unit": "ml", "is_alcoholic": true}
     ],
-    "instructions": "Pour Campari and vermouth into an ice-filled Old-Fashioned glass. Top it of with the prosecco, stir the drink carefully and garnish with an orange peel. "
+    "instructions": "Pour Campari and vermouth into an ice-filled Old-Fashioned glass. Top it off with the prosecco, stir the drink carefully and garnish with an orange peel. "
   },
 
   // GIN
@@ -610,7 +610,7 @@
       {"name": "Scottish whiskey", "quantity": 60, "unit": "ml", "is_alcoholic": true},
       {"name": "Lemon juice", "quantity": 20, "unit": "ml", "is_alcoholic": false},
       {"name": "Honey syrup", "quantity": 20, "unit": "ml", "is_alcoholic": false},
-      {"name": "Ginger", "quantity": 3, "unit": "slices", "is_alcoholic": false},
+      {"name": "Fresh ginger", "quantity": 3, "unit": "slices", "is_alcoholic": false},
       {"name": "Single malt scottish whiskey", "quantity": 7.5, "unit": "ml", "is_alcoholic": true}
     ],
     "instructions": "Muddle the ginger in a shaker and add the remaining ingredients, except for the single malt whiskey. Add ice and shake until well-chilled. Double strain into an ice-filled Old-Fashioned glass. Carefully float the single malt whiskey on top off the drink by pouring it over the back of a spoon. Garnish with a lemon slice."

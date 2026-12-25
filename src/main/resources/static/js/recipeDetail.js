@@ -96,7 +96,7 @@ function getIngredientSortRank(ing) {
 
     // 1. Bas-sprit
     const isBaseSpirit =
-        name.includes('gin') ||
+        /\bgin\b/.test(name) ||
         name.includes('rum') ||
         name.includes('tequila') ||
         name.includes('vodka') ||
