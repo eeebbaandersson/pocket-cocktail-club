@@ -3,18 +3,34 @@ let currentDrinkData = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
     const params = new URLSearchParams(window.location.search);
-    const drinkName = params.get('name');
+    const rawId = params.get('id')?.trim() || '';
+    const rawName = params.get('name')?.trim() || '';
     const content = document.getElementById('recipeContent');
 
-    if (!drinkName) {
+    let url = null;
+    let labelForError = rawName || rawId;
+
+    if (rawId) {
+        if (!/^\d+$/.test(rawId)) {
+            renderNotFound(content, rawId);
+            return;
+        }
+        url = `/api/drinks/${encodeURIComponent(rawId)}`;
+    } else if (rawName) {
+        url = `/api/drinks/by-name?name=${encodeURIComponent(rawName)}`;
+    } else {
         if (content) content.innerHTML = '<p class="error-msg">No recipe specified.</p>';
         return;
     }
 
     try {
-        // Använder redan existerande endpoint för sökning via namn
-        const url = `/api/drinks?name=${encodeURIComponent(drinkName)}&page=0&size=1`;
         const response = await fetch(url);
+
+        if (response.status === 404) {
+            renderNotFound(content, labelForError);
+            return;
+        }
+
         if (!response.ok) {
             const message = await extractErrorMessage(
                 response,
@@ -23,23 +39,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             throw new Error(message);
         }
 
-        const payload = await response.json();
-        const drinks = Array.isArray(payload?.content)
-            ? payload.content
-            : (Array.isArray(payload) ? payload : []);
-
-        if (drinks.length === 0) {
-            if (content) {
-                content.innerHTML = `<p class="error-msg">Recipe "${escapeHtml(drinkName)}" was not found.</p>`;
-            }
-            return;
-        }
-
-        const targetLower = drinkName.trim().toLowerCase();
-        const matchedDrink = drinks.find(d => (d.name || '').trim().toLowerCase() === targetLower) || drinks[0];
+        const drink = await response.json();
         currentDrinkData = {
-            ...matchedDrink,
-            ingredients: getSortedIngredients(matchedDrink?.ingredients)
+            ...drink,
+            ingredients: getSortedIngredients(drink?.ingredients)
         };
         renderFullRecipe(currentDrinkData);
     } catch (error) {
@@ -50,6 +53,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 });
+
+function renderNotFound(content, identifier) {
+    if (content) {
+        content.innerHTML = `<p class="error-msg">Recipe "${escapeHtml(identifier)}" was not found.</p>`;
+    }
+}
 
 function getIngredientSortRank(ing) {
     const name = (ing?.name || '').toLowerCase().trim();
@@ -184,6 +193,11 @@ function renderFullRecipe(drink) {
     const content = document.getElementById('recipeContent');
     if (!content || !drink) return;
 
+    const drinkName = drink.name || '';
+    if (drinkName) {
+        document.title = `${drinkName} - Pocket Cocktail Club`;
+    }
+
     const hasCategory = Array.isArray(drink.categories) && drink.categories.length > 0;
     const ingredients = Array.isArray(drink.ingredients) ? drink.ingredients : [];
 
@@ -192,7 +206,6 @@ function renderFullRecipe(drink) {
         .map(step => step.trim())
         .filter(step => step.length > 0);
 
-    const drinkName = drink.name || '';
     const words = drinkName.split(' ').filter(Boolean);
     const formattedTitle = words.length > 2
         ? `${escapeHtml(words[0])} ${escapeHtml(words[1])}<br>${words.slice(2).map(escapeHtml).join(' ')}`

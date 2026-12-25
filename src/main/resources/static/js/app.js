@@ -560,8 +560,14 @@ function renderDrinkGrid(drinks, title, { reset = true, appendFromIndex = 0 } = 
         `;
 
         card.addEventListener('click', () => {
-            const drinkName = encodeURIComponent(drink.name);
-            window.location.href = `recipeDetail.html?name=${drinkName}`;
+            if (drink?.id != null) {
+                window.location.href = `recipeDetail.html?id=${encodeURIComponent(drink.id)}`;
+                return;
+            }
+
+            if (drink?.name) {
+                window.location.href = `recipeDetail.html?name=${encodeURIComponent(drink.name)}`;
+            }
         });
 
         grid.append(card);
