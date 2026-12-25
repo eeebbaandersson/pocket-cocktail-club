@@ -45,6 +45,28 @@ public class DrinkService {
         return toPageResponse(drinks);
     }
 
+    public DrinkDTO getById(Integer id) {
+        if (id == null) {
+            throw new IllegalArgumentException("Drink id must not be null");
+        }
+
+        return drinkRepository.findById(id)
+                .map(drinkMapper::convertToDTO)
+                .orElseThrow(() -> new DrinkNotFoundException("Recipe not found"));
+
+    }
+
+    public DrinkDTO getDrinkByExactName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Drin name must not be blank");
+        }
+
+        String trimmed = name.trim();
+        return drinkRepository.findFirstByNameIgnoreCaseOrderByIdAsc(trimmed)
+                .map(drinkMapper::convertToDTO)
+                .orElseThrow(() -> new DrinkNotFoundException("Drink not found: " + trimmed));
+    }
+
     public PageResponse<DrinkDTO> getByCategory(String category, int page, int size, String sortBy, String direction) {
         Pageable pageable = buildPageable(page, size, sortBy, direction);
         return toPageResponse(drinkRepository.findByCategoriesNameIgnoreCase(category, pageable));
@@ -245,17 +267,15 @@ public class DrinkService {
         List<String> searchTerms = new ArrayList<>();
 
         switch (normalized) {
-            case "whiskey" -> searchTerms.addAll(Arrays.asList(
-                    "whiskey", "bourbon", "rye", "scotch",
+            case "whiskey" -> searchTerms.addAll(Arrays.asList("whiskey", "bourbon", "rye", "scotch",
                     "rye whiskey", "scottish whiskey", "single malt scottish whiskey"
             ));
             case "rum" -> searchTerms.addAll(Arrays.asList("white rum", "dark rum", "rum"));
             case "coffee" -> searchTerms.addAll(Arrays.asList("espresso", "cold-brew", "coffee"));
             case "liqueur" -> searchTerms.addAll(Arrays.asList("liqueur", "liqueur 43", "amaretto", "limoncello"));
             case "bitter" -> searchTerms.addAll(Arrays.asList("aperol", "campari"));
-            case "tequila" -> searchTerms.addAll(Arrays.asList(
-                    "tequila", "tequila blanco", "reposado tequila"
-            ));
+            case "tequila" -> searchTerms.addAll(Arrays.asList("tequila", "tequila blanco", "reposado tequila", "tequila añejo"));
+            case  "sparkling" -> searchTerms.addAll(Arrays.asList("champagne", "prosecco"));
             default -> searchTerms.add(normalized);
         }
 

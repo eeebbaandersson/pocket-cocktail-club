@@ -524,8 +524,9 @@ function renderDrinkGrid(drinks, title, { reset = true, appendFromIndex = 0 } = 
             ? drink.categories.map(cat => `<span class="category-badge">${escapeHtml(cat)}</span>`).join('')
             : `<span class="category-badge" style="visibility: hidden;">&nbsp;</span>`;
 
-        const ingredientsFormatted = drink.ingredients && drink.ingredients.length > 0
-            ? drink.ingredients.map(ing => ing.name).join(' \u2011 ')
+        const sortedIngredients = getSortedIngredients(drink.ingredients);
+        const ingredientsFormatted = sortedIngredients.length > 0
+            ? sortedIngredients.map(ing => ing.name).join(' \u2011 ')
             : '';
 
         const safeImageUrl = toSafeImageUrl(drink.imageUrl);
@@ -578,7 +579,7 @@ function ensureLoadMoreButton() {
     btn.id = 'loadMoreBtn';
     btn.type = 'button';
     btn.className = 'load-more-btn';
-    btn.textContent = 'Load more';
+    btn.textContent = 'Discover more';
     btn.style.display = 'none';
     grid.parentElement.appendChild(btn);
     return btn;
@@ -590,7 +591,7 @@ function updateLoadMoreButton() {
 
     btn.style.display = hasNextPage ? '' : 'none';
     btn.disabled = isLoadingPage || !hasNextPage;
-    btn.textContent = isLoadingPage ? 'Loading...' : 'Load more';
+    btn.textContent = isLoadingPage ? 'Loading...' : 'Discover more';
 }
 
 function getCategoryFromUrl() {
@@ -608,6 +609,70 @@ function activateCategoryChip(categoryName) {
 }
 
 /* --- HELPERS --- */
+
+function getIngredientSortRank(ing) {
+    const name = (ing?.name || '').toLowerCase().trim();
+    const qty = Number(ing?.quantity) || 0;
+    const isAlcoholic = Boolean(
+        ing?.isAlcoholic ?? ing?.is_alcoholic ?? ing?.alcoholic
+    );
+
+    // 6. Bitters / aromdroppar
+    if (name.includes('bitter') || name.includes('blossom water')) return 6;
+
+    // 5. Kolsyra / topping
+    if (
+        name.includes('soda') ||
+        name.includes('ginger beer') ||
+        name.includes('ginger ale') ||
+        name.includes('cola')
+    ) {
+        return 5;
+    }
+
+    // 4. Textur / örter / grönt
+    if (
+        name.includes('egg') ||
+        name.includes('cream') ||
+        name.includes('mint') ||
+        name.includes('basil') ||
+        name.includes('cucumber')
+    ) {
+        return 4;
+    }
+
+    // 3. Syra och sötma (alltid EFTER bas/likör)
+    if (name.includes('juice') || name.includes('syrup')) return 3;
+
+    // 1. Bas-sprit
+    const isBaseSpirit =
+        name.includes('gin') ||
+        name.includes('rum') ||
+        name.includes('tequila') ||
+        name.includes('vodka') ||
+        name.includes('bourbon') ||
+        name.includes('whiskey') ||
+        name.includes('whisky') ||
+        name.includes('liqueur 43') ||
+        name.includes('amaretto') ||
+        name.includes('limoncello');
+
+    if (isBaseSpirit && qty >= 25) return 1;
+
+    // 2. Övrig alkohol (vermouth, campari, cointreau, champagne, floatad sprit)
+    if (isAlcoholic || isBaseSpirit) return 2;
+
+    return 4;
+}
+
+function getSortedIngredients(ingredients) {
+    if (!Array.isArray(ingredients)) return [];
+    return [...ingredients].sort((a, b) => {
+        const rankDiff = getIngredientSortRank(a) - getIngredientSortRank(b);
+        if (rankDiff !== 0) return rankDiff;
+        return (Number(b?.quantity) || 0) - (Number(a?.quantity) || 0);
+    });
+}
 
 function escapeHtml(text) {
     const div = document.createElement('div');

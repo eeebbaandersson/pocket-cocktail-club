@@ -3,6 +3,7 @@ package org.example.drinkapi.controller;
 import org.example.drinkapi.dto.DrinkDTO;
 import org.example.drinkapi.dto.PageResponse;
 import org.example.drinkapi.service.DrinkService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,6 +27,20 @@ public class DrinkController {
             @RequestParam(defaultValue = "asc") String direction
     ) {
         return drinkService.getDrinks(name, page, size, sortBy, direction);
+    }
+
+    @GetMapping("/by-name")
+    public ResponseEntity<DrinkDTO> getDrinkByExactName(@RequestParam String name) {
+        if (name == null || name.isBlank()) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        return ResponseEntity.ok(drinkService.getDrinkByExactName(name));
+    }
+
+    @GetMapping("/{id}")
+    public DrinkDTO getById(@PathVariable Integer id) {
+        return drinkService.getById(id);
     }
 
     @GetMapping("/category/{category}")

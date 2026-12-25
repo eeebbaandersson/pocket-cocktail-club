@@ -36,7 +36,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         const targetLower = drinkName.trim().toLowerCase();
-        currentDrinkData = drinks.find(d => (d.name || '').trim().toLowerCase() === targetLower) || drinks[0];
+        const matchedDrink = drinks.find(d => (d.name || '').trim().toLowerCase() === targetLower) || drinks[0];
+        currentDrinkData = {
+            ...matchedDrink,
+            ingredients: getSortedIngredients(matchedDrink?.ingredients)
+        };
         renderFullRecipe(currentDrinkData);
     } catch (error) {
         console.error('Error loading recipe detail:', error);
@@ -46,6 +50,70 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 });
+
+function getIngredientSortRank(ing) {
+    const name = (ing?.name || '').toLowerCase().trim();
+    const qty = Number(ing?.quantity) || 0;
+    const isAlcoholic = Boolean(
+        ing?.isAlcoholic ?? ing?.is_alcoholic ?? ing?.alcoholic
+    );
+
+    // 6. Bitters / aromdroppar
+    if (name.includes('bitter') || name.includes('blossom water')) return 6;
+
+    // 5. Kolsyra / topping
+    if (
+        name.includes('soda') ||
+        name.includes('ginger beer') ||
+        name.includes('ginger ale') ||
+        name.includes('cola')
+    ) {
+        return 5;
+    }
+
+    // 4. Textur / örter / grönt
+    if (
+        name.includes('egg') ||
+        name.includes('cream') ||
+        name.includes('mint') ||
+        name.includes('basil') ||
+        name.includes('cucumber')
+    ) {
+        return 4;
+    }
+
+    // 3. Syra och sötma (alltid EFTER bas/likör)
+    if (name.includes('juice') || name.includes('syrup')) return 3;
+
+    // 1. Bas-sprit
+    const isBaseSpirit =
+        name.includes('gin') ||
+        name.includes('rum') ||
+        name.includes('tequila') ||
+        name.includes('vodka') ||
+        name.includes('bourbon') ||
+        name.includes('whiskey') ||
+        name.includes('whisky') ||
+        name.includes('liqueur 43') ||
+        name.includes('amaretto') ||
+        name.includes('limoncello');
+
+    if (isBaseSpirit && qty >= 25) return 1;
+
+    // 2. Övrig alkohol (vermouth, campari, cointreau, champagne, floatad sprit)
+    if (isAlcoholic || isBaseSpirit) return 2;
+
+    return 4;
+}
+
+function getSortedIngredients(ingredients) {
+    if (!Array.isArray(ingredients)) return [];
+    return [...ingredients].sort((a, b) => {
+        const rankDiff = getIngredientSortRank(a) - getIngredientSortRank(b);
+        if (rankDiff !== 0) return rankDiff;
+        return (Number(b?.quantity) || 0) - (Number(a?.quantity) || 0);
+    });
+}
 
 function toSafeImageUrl(url) {
     if (typeof url !== 'string') return null;
@@ -102,12 +170,12 @@ function updateIngredientQuantities() {
         const measureSpan = ingredientItems[index];
         if (!measureSpan) return;
 
-        if (ing.quantity) {
+        if (ing.quantity != null) {
             const calculatedQty = ing.quantity * currentMultiplier;
             const formattedQty = Number.isInteger(calculatedQty) ? calculatedQty : calculatedQty.toFixed(1);
-            measureSpan.textContent = `${formattedQty} ${ing.unit}`;
+            measureSpan.textContent = `${formattedQty} ${ing.unit ?? ''}`.trim();
         } else {
-            measureSpan.textContent = ing.unit;
+            measureSpan.textContent = ing.unit ?? '';
         }
     });
 }

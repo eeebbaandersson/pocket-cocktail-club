@@ -33,6 +33,7 @@ public class DrinkMapper {
     // Entity --> DTO
     public DrinkDTO convertToDTO(Drink drink) {
         DrinkDTO dto = new DrinkDTO();
+        dto.setId(drink.getId());
         dto.setName(drink.getName());
         dto.setSweetnessScore(drink.getSweetnessScore());
         dto.setSpiritForwardScore(drink.getSpiritForwardScore());

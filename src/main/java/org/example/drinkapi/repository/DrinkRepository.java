@@ -25,6 +25,8 @@ public interface DrinkRepository extends JpaRepository<Drink, Integer>, JpaSpeci
             "WHERE d.id = :id AND d.spiritForwardScore IS NULL")
     int backfillSpiritForwardScore(@Param("id") Integer id, @Param("score") Integer score);
 
+    Optional<Drink> findFirstByNameIgnoreCaseOrderByIdAsc(String name);
+
     Page<Drink> findByNameContainingIgnoreCase(String name, Pageable pageable);
 
     Page<Drink> findByCategoriesNameIgnoreCase(String categoryName, Pageable pageable);
