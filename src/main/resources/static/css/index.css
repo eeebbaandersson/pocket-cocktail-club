@@ -606,7 +606,7 @@ body {
     border: 1px solid rgba(135, 206, 250, 0.35);
     border-radius: var(--border-radius-pills);
     color: #87cefa;
-    padding: 4px 10px;
+    padding: 4px 8px;
     font-size: 0.65rem;
     font-weight: 500;
     letter-spacing: 0.05em;
@@ -616,8 +616,8 @@ body {
 
 .card-content h3 {
     margin: 0;
-    font-size: 1.18rem;
-    line-height: 1.18;
+    font-size: 1.20rem;
+    line-height: 1.20;
     font-weight: 700;
     letter-spacing: 0.02em;
     color: rgba(255, 255, 255, 0.95);

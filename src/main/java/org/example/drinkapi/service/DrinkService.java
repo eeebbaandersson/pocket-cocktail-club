@@ -58,7 +58,7 @@ public class DrinkService {
 
     public DrinkDTO getDrinkByExactName(String name) {
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Drin name must not be blank");
+            throw new IllegalArgumentException("Drink name must not be blank");
         }
 
         String trimmed = name.trim();
@@ -272,7 +272,7 @@ public class DrinkService {
             ));
             case "rum" -> searchTerms.addAll(Arrays.asList("white rum", "dark rum", "rum"));
             case "coffee" -> searchTerms.addAll(Arrays.asList("espresso", "cold-brew", "coffee"));
-            case "liqueur" -> searchTerms.addAll(Arrays.asList("liqueur", "liqueur 43", "amaretto", "limoncello"));
+            case "liqueur" -> searchTerms.addAll(Arrays.asList("liqueur", "liqueur 43", "amaretto", "limoncello", "crème de menthe", "kahlua", "cointreau"));
             case "bitter" -> searchTerms.addAll(Arrays.asList("aperol", "campari"));
             case "tequila" -> searchTerms.addAll(Arrays.asList("tequila", "tequila blanco", "reposado tequila", "tequila añejo"));
             case  "sparkling" -> searchTerms.addAll(Arrays.asList("champagne", "prosecco"));
