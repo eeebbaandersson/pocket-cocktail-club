@@ -475,13 +475,38 @@ body {
     word-break: break-word;
 }
 
-.glass-select {
+.sort-control {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
     background: rgba(255, 255, 255, 0.03);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border: 1px solid var(--border-subtle);
     border-radius: var(--border-radius-btn);
-    color: rgba(255, 255, 255, 0.8);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.sort-control:focus-within {
+    border-color: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.sort-icon {
+    position: absolute;
+    left: 12px;
+    width: 15px;
+    height: 15px;
+    color: rgba(255, 255, 255, 0.75);
+    pointer-events: none;
+    flex-shrink: 0;
+}
+
+.glass-select {
+    background-color: transparent;
+    border: none;
+    border-radius: inherit;
+    color: rgba(255, 255, 255, 0.85);
     font-size: 0.8rem;
     font-family: var(--font-main);
     outline: none;
@@ -493,7 +518,7 @@ body {
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.8)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
     background-repeat: no-repeat;
     background-position: right 12px center;
-    padding: 10px 32px 10px 14px;
+    padding: 10px 32px 10px 34px;
 }
 
 .glass-select option {
@@ -533,6 +558,11 @@ body {
     transform: translateY(-2px);
 }
 
+.recipe-card:hover .card-img {
+    filter: saturate(0.95) contrast(0.98) brightness(0.98);
+
+}
+
 .card-media {
     position: relative;
     flex: 0 0 140px;
@@ -553,7 +583,7 @@ body {
     object-position: center;
     display: block;
     filter: saturate(0.82) contrast(0.92) brightness(0.92);
-    transition: filter 0.25s ease;
+    transition: filter 0.3s ease-out, transform 0.35s ease-out;
 }
 
 .recipe-card:hover .card-img {

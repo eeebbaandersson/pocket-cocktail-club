@@ -123,14 +123,29 @@
         <!-- STATUS & SORT -->
         <section class="results-bar">
             <div class="sort-wrapper">
-                <select id="sortSelect" class="glass-select">
-                    <option value="name-asc">A–Z</option>
-                    <option value="name-desc">Z–A</option>
-                    <option value="sweetness-asc">Sweetness ↑</option>
-                    <option value="sweetness-desc">Sweetness ↓</option>
-                    <option value="spirit-forward-asc">Spirit Forward ↑</option>
-                    <option value="spirit-forward-desc">Spirit Forward ↓</option>
-                </select>
+                <div class="sort-control">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         fill="none"
+                         viewBox="0 0 24 24"
+                         stroke-width="1.6"
+                         stroke="currentColor"
+                         class="sort-icon sort-icon--lg"
+                         aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M4 8h10m4 0h2M4 16h2m4 0h10" />
+                        <circle cx="16" cy="8" r="2" />
+                        <circle cx="8" cy="16" r="2" />
+                    </svg>
+
+                    <select id="sortSelect" class="glass-select" aria-label="Sort recipes">
+                        <option value="name-asc">A–Z</option>
+                        <option value="name-desc">Z–A</option>
+                        <option value="sweetness-asc">Sweet (low–high)</option>
+                        <option value="sweetness-desc">Sweet (high–low)</option>
+                        <option value="spirit-forward-asc">Spirit (low–high)</option>
+                        <option value="spirit-forward-desc">Spirit (high–low)</option>
+                    </select>
+                </div>
             </div>
             <div class="results-count">
                 <span id="resultsText">Current recipes</span>
