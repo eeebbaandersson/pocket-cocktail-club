@@ -58,7 +58,7 @@ public class DrinkService {
 
     public DrinkDTO getDrinkByExactName(String name) {
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Drin name must not be blank");
+            throw new IllegalArgumentException("Drink name must not be blank");
         }
 
         String trimmed = name.trim();
