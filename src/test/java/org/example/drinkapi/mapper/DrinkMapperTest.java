@@ -149,4 +149,47 @@ class DrinkMapperTest {
         verify(categoryRepository).save(any(Category.class));
         verify(ingredientRepository).save(any(Ingredient.class));
     }
+
+    @Test
+    void shouldPropagateAlcoholicFlagForBothAlcoholicAndNonAlcoholicIngredients() {
+        Ingredient campari = new Ingredient();
+        campari.setName("Campari");
+        campari.setAlcoholic(true);
+
+        Ingredient lime = new Ingredient();
+        lime.setName("Lime juice");
+        lime.setAlcoholic(false);
+
+        Drink drink = new Drink();
+        drink.setId(10);
+        drink.setName("Jungle Bird");
+        drink.setCategories(List.of());
+
+        var campariLink = new org.example.drinkapi.model.DrinkIngredient();
+        campariLink.setDrink(drink);
+        campariLink.setIngredient(campari);
+        campariLink.setQuantity(20.0);
+        campariLink.setUnit("ml");
+
+        var limeLink = new org.example.drinkapi.model.DrinkIngredient();
+        limeLink.setDrink(drink);
+        limeLink.setIngredient(lime);
+        limeLink.setQuantity(15.0);
+        limeLink.setUnit("ml");
+
+        drink.setDrinkIngredients(List.of(campariLink, limeLink));
+        when(imageUrlResolver.resolve(any())).thenReturn(null);
+
+        DrinkDTO dto = drinkMapper.convertToDTO(drink);
+
+        assertThat(dto.getIngredients())
+                .extracting(
+                        ing -> ing.getName(),
+                        ing -> ing.isAlcoholic()
+                )
+                .containsExactly(
+                        org.assertj.core.groups.Tuple.tuple("Campari", true),
+                        org.assertj.core.groups.Tuple.tuple("Lime juice", false)
+                );
+    }
 }
