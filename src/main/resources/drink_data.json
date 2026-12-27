@@ -582,7 +582,8 @@
     "categories": ["Moscow Mule"],
     "ingredients": [
       {"name": "Bourbon", "quantity": 60, "unit": "ml", "is_alcoholic": true},
-      {"name": "Ginger Ale", "quantity": 20, "unit": "ml", "is_alcoholic": false}
+      {"name": "Ginger Ale", "quantity": 120, "unit": "ml", "is_alcoholic": false},
+      {"name": "Lemon peel", "quantity": 1, "unit": "spiral", "is_alcoholic": false}
     ],
     "instructions": "Wrap a long lemon peel to the inside of a ice-filed highball glass. Add bourbon, fill up the rest of the glass with ginger ale and stir the drink carefully."
 

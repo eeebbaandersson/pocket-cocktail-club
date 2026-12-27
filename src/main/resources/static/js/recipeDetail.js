@@ -31,10 +31,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         const drinkSlug = slugifyDrinkName(drink?.name);
         if (drinkSlug && params.get('drink') !== drinkSlug) {
             const nextUrl = new URL(window.location.href);
-            nextUrl.searchParams.delete('id');
-            nextUrl.searchParams.delete('name');
             nextUrl.searchParams.set('drink', drinkSlug);
-            window.history.replaceState({}, '', `${nextUrl.pathname}?${nextUrl.searchParams.toString()}`);
+            window.history.replaceState(
+                {},
+                '',
+                `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`
+            );
         }
 
         currentDrinkData = {
@@ -81,13 +83,16 @@ async function loadDrink({ rawId, rawName, rawSlug }) {
         throw new Error(await extractErrorMessage(exactResponse, 'Could not load recipe. Please try again later.'));
     }
 
-    // Fallback för namn med apostrofer/skiljetecken, t.ex. "horse-s-neck" -> "Horse's Neck"
     const searchQuery = approxName.replace(/\bs\b/g, '').replace(/\s+/g, ' ').trim() || approxName;
     const searchResponse = await fetch(
         `/api/drinks?name=${encodeURIComponent(searchQuery)}&page=0&size=20`
     );
+
     if (!searchResponse.ok) {
-        return null;
+        throw new Error(await extractErrorMessage(
+            searchResponse,
+            'Could not load recipe. Please try again later.'
+        ));
     }
 
     const pageData = await searchResponse.json();
@@ -97,17 +102,21 @@ async function loadDrink({ rawId, rawName, rawSlug }) {
         return slugMatch;
     }
 
-    // Sista chans: bredare sökning på första ordet om apostrofen satt ihop med bokstav
     const firstToken = normalizedSlug.split('-')[0];
     if (firstToken && firstToken !== searchQuery) {
         const broadResponse = await fetch(
             `/api/drinks?name=${encodeURIComponent(firstToken)}&page=0&size=50`
         );
-        if (broadResponse.ok) {
-            const broadData = await broadResponse.json();
-            const broadCandidates = Array.isArray(broadData?.content) ? broadData.content : [];
-            return broadCandidates.find(d => slugifyDrinkName(d?.name) === normalizedSlug) || null;
+        if (!broadResponse.ok) {
+            throw new Error(await extractErrorMessage(
+                broadResponse,
+                'Could not load recipe. Please try again later.'
+            ));
         }
+
+        const broadData = await broadResponse.json();
+        const broadCandidates = Array.isArray(broadData?.content) ? broadData.content : [];
+        return broadCandidates.find(d => slugifyDrinkName(d?.name) === normalizedSlug) || null;
     }
 
     return null;
