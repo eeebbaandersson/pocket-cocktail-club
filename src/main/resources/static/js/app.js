@@ -275,15 +275,12 @@ function buildEndpointUrl(page, size = PAGE_SIZE, query = activeQuery) {
 async function fetchDrinksPage({ reset = true, page = 0, scroll = false, applyUrlCategory = false } = {}) {
     if (applyUrlCategory) {
         const urlCategory = getCategoryFromUrl();
-        if (applyUrlCategory) {
-            const urlCategory = getCategoryFromUrl();
-            if (urlCategory) {
-                activateCategoryChip(urlCategory);
-                activeQuery = { type: 'category', value: urlCategory };
-                currentResultsTitle = urlCategory;
-                window.history.replaceState({}, '', 'index.html');
-                scroll = true;
-            }
+        if (urlCategory) {
+            activateCategoryChip(urlCategory);
+            activeQuery = { type: 'category', value: urlCategory };
+            currentResultsTitle = urlCategory;
+            window.history.replaceState({}, '', 'index.html');
+            scroll = true;
         }
     }
 
