@@ -5,41 +5,40 @@ document.addEventListener('DOMContentLoaded', async () => {
     const params = new URLSearchParams(window.location.search);
     const rawId = params.get('id')?.trim() || '';
     const rawName = params.get('name')?.trim() || '';
+    const rawSlug = params.get('drink')?.trim() || '';
     const content = document.getElementById('recipeContent');
 
-    let url = null;
-    let labelForError = rawName || rawId;
+    const labelForError = rawName || rawSlug || rawId;
 
-    if (rawId) {
-        if (!/^\d+$/.test(rawId)) {
-            renderNotFound(content, rawId);
-            return;
-        }
-        url = `/api/drinks/${encodeURIComponent(rawId)}`;
-    } else if (rawName) {
-        url = `/api/drinks/by-name?name=${encodeURIComponent(rawName)}`;
-    } else {
+    if (rawId && !/^\d+$/.test(rawId)) {
+        renderNotFound(content, rawId);
+        return;
+    }
+
+    if (!rawId && !rawName && !rawSlug) {
         if (content) content.innerHTML = '<p class="error-msg">No recipe specified.</p>';
         return;
     }
 
     try {
-        const response = await fetch(url);
+        const drink = await loadDrink({ rawId, rawName, rawSlug });
 
-        if (response.status === 404) {
+        if (!drink) {
             renderNotFound(content, labelForError);
             return;
         }
 
-        if (!response.ok) {
-            const message = await extractErrorMessage(
-                response,
-                'Could not load recipe. Please try again later.'
+        const drinkSlug = slugifyDrinkName(drink?.name);
+        if (drinkSlug && params.get('drink') !== drinkSlug) {
+            const nextUrl = new URL(window.location.href);
+            nextUrl.searchParams.set('drink', drinkSlug);
+            window.history.replaceState(
+                {},
+                '',
+                `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`
             );
-            throw new Error(message);
         }
 
-        const drink = await response.json();
         currentDrinkData = {
             ...drink,
             ingredients: getSortedIngredients(drink?.ingredients)
@@ -53,6 +52,85 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 });
+
+async function loadDrink({ rawId, rawName, rawSlug }) {
+    if (rawId) {
+        const response = await fetch(`/api/drinks/${encodeURIComponent(rawId)}`);
+        if (response.status === 404) return null;
+        if (!response.ok) {
+            throw new Error(await extractErrorMessage(response, 'Could not load recipe. Please try again later.'));
+        }
+        return response.json();
+    }
+
+    if (rawName) {
+        const response = await fetch(`/api/drinks/by-name?name=${encodeURIComponent(rawName)}`);
+        if (response.status === 404) return null;
+        if (!response.ok) {
+            throw new Error(await extractErrorMessage(response, 'Could not load recipe. Please try again later.'));
+        }
+        return response.json();
+    }
+
+    const normalizedSlug = slugifyDrinkName(rawSlug) || rawSlug.toLowerCase();
+    const approxName = rawSlug.replace(/-/g, ' ');
+
+    const exactResponse = await fetch(`/api/drinks/by-name?name=${encodeURIComponent(approxName)}`);
+    if (exactResponse.ok) {
+        return exactResponse.json();
+    }
+    if (exactResponse.status !== 404) {
+        throw new Error(await extractErrorMessage(exactResponse, 'Could not load recipe. Please try again later.'));
+    }
+
+    const searchQuery = approxName.replace(/\bs\b/g, '').replace(/\s+/g, ' ').trim() || approxName;
+    const searchResponse = await fetch(
+        `/api/drinks?name=${encodeURIComponent(searchQuery)}&page=0&size=20`
+    );
+
+    if (!searchResponse.ok) {
+        throw new Error(await extractErrorMessage(
+            searchResponse,
+            'Could not load recipe. Please try again later.'
+        ));
+    }
+
+    const pageData = await searchResponse.json();
+    const candidates = Array.isArray(pageData?.content) ? pageData.content : [];
+    const slugMatch = candidates.find(d => slugifyDrinkName(d?.name) === normalizedSlug);
+    if (slugMatch) {
+        return slugMatch;
+    }
+
+    const firstToken = normalizedSlug.split('-')[0];
+    if (firstToken && firstToken !== searchQuery) {
+        const broadResponse = await fetch(
+            `/api/drinks?name=${encodeURIComponent(firstToken)}&page=0&size=50`
+        );
+        if (!broadResponse.ok) {
+            throw new Error(await extractErrorMessage(
+                broadResponse,
+                'Could not load recipe. Please try again later.'
+            ));
+        }
+
+        const broadData = await broadResponse.json();
+        const broadCandidates = Array.isArray(broadData?.content) ? broadData.content : [];
+        return broadCandidates.find(d => slugifyDrinkName(d?.name) === normalizedSlug) || null;
+    }
+
+    return null;
+}
+
+function slugifyDrinkName(name) {
+    if (typeof name !== 'string') return '';
+    return name
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+}
 
 function renderNotFound(content, identifier) {
     if (content) {

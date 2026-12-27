@@ -385,7 +385,7 @@
       {"name": "Fresh mint", "quantity": 8, "unit": "leaves", "is_alcoholic": false},
       {"name": "Soda", "quantity": 40, "unit": "ml", "is_alcoholic": false}
     ],
-    "instructions": "Pour rum, lime juice and syrup into a cocktail-glass of choice. Add the mint leaves and muddle carefully. Fill up the glass with crushed ice and stir. Top it off with soda and garnish with a lime while."
+    "instructions": "Pour rum, lime juice and syrup into a cocktail-glass of choice. Add the mint leaves and muddle carefully. Fill up the glass with crushed ice and stir. Top it off with soda and garnish with a lime wedge."
   },
   {
     "name": "Old Cuban",
@@ -440,7 +440,7 @@
       {"name": "Egg white", "quantity": 30, "unit": "ml", "is_alcoholic": false},
       {"name": "Angostura bitter", "quantity": 3, "unit": "dashes", "is_alcoholic": true}
     ],
-    "instructions": "Combine rum, lemon juice, syrup and egg white in a shaker. Dry shake first to create foam, add ice and shake again to chill the drink. Strain into a coupe glass and add a few drops of Angostura bitter."
+    "instructions": "Combine rum, lemon juice, syrup and egg white in a shaker. Dry shake first to create foam, add ice and shake again to chill the drink. Strain into an ice-filled cocktail glass of choice and add a few drops of Angostura bitter."
   },
 
   // SPARKLING
@@ -576,6 +576,19 @@
     "instructions": "Combine all ingredients in a shaker together with ice. Shake until well-chilled. Strain into an ice-filled Old-Fashioned glass and garnish with a lemon slice."
   },
   {
+    "name": "Horse's Neck",
+    "sweetness_score": 3,
+    "spirit_forward_score": 2,
+    "categories": ["Moscow Mule"],
+    "ingredients": [
+      {"name": "Bourbon", "quantity": 60, "unit": "ml", "is_alcoholic": true},
+      {"name": "Ginger Ale", "quantity": 120, "unit": "ml", "is_alcoholic": false},
+      {"name": "Lemon peel", "quantity": 1, "unit": "spiral", "is_alcoholic": false}
+    ],
+    "instructions": "Wrap a long lemon peel to the inside of a ice-filled highball glass. Add bourbon, fill up the rest of the glass with ginger ale and stir the drink carefully."
+
+  },
+  {
     "name": "New York Sour",
     "sweetness_score": -1,
     "spirit_forward_score": 3,
@@ -682,6 +695,6 @@
       {"name": "Egg white", "quantity": 30, "unit": "ml", "is_alcoholic": false},
       {"name": "Angostura bitter", "quantity": 3, "unit": "dashes", "is_alcoholic": true}
     ],
-    "instructions": "Combine bourbon, lemon juice, syrup and egg white in a shaker. Dry shake first to create foam, add ice and shake again to chill the drink. Strain into a coupe glass and add a few drops of Angostura bitter."
+    "instructions": "Combine bourbon, lemon juice, syrup and egg white in a shaker. Dry shake first to create foam, add ice and shake again to chill the drink. Strain into an ice-filled cocktail glass of choice and add a few drops of Angostura bitter."
   }
 ]

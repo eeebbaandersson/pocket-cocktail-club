@@ -1,6 +1,7 @@
 package org.example.drinkapi.controller;
 
 import org.example.drinkapi.dto.DrinkDTO;
+import org.example.drinkapi.dto.DrinkIngredientDTO;
 import org.example.drinkapi.dto.PageResponse;
 import org.example.drinkapi.exception.DrinkNotFoundException;
 import org.example.drinkapi.service.DrinkService;
@@ -194,5 +195,32 @@ class DrinkControllerTest {
         dto.setId(id);
         dto.setName(name);
         return dto;
+    }
+
+    @Test
+    void getById_shouldSerializeAlcoholFlagOnIngredients() throws Exception {
+        DrinkIngredientDTO campari = new DrinkIngredientDTO();
+        campari.setName("Campari");
+        campari.setQuantity(20.0);
+        campari.setUnit("ml");
+        campari.setAlcoholic(true);
+
+        DrinkIngredientDTO lime = new DrinkIngredientDTO();
+        lime.setName("Lime juice");
+        lime.setQuantity(15.0);
+        lime.setUnit("ml");
+        lime.setAlcoholic(false);
+
+        DrinkDTO dto = sampleDto(12, "Jungle Bird");
+        dto.setIngredients(List.of(campari, lime));
+
+        when(drinkService.getById(12)).thenReturn(dto);
+
+        mockMvc.perform(get("/api/drinks/12"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ingredients[0].name").value("Campari"))
+                .andExpect(jsonPath("$.ingredients[0].alcoholic").value(true))
+                .andExpect(jsonPath("$.ingredients[1].name").value("Lime juice"))
+                .andExpect(jsonPath("$.ingredients[1].alcoholic").value(false));
     }
 }

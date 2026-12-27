@@ -50,6 +50,7 @@ public class DrinkMapper {
                     idto.setName(di.getIngredient().getName());
                     idto.setQuantity(di.getQuantity());
                     idto.setUnit(di.getUnit());
+                    idto.setAlcoholic(di.getIngredient().isAlcoholic());
                     return idto;
                 }).toList());
 
