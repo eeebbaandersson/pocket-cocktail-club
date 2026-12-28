@@ -101,7 +101,7 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     flex-wrap: wrap;
 }
 
@@ -128,24 +128,30 @@ body {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    margin-top: 10px;
-    margin-bottom: 14px;
+    gap: 6px;
+    margin-top: 0;
+    margin-bottom: 18px;
 }
 
 .sweetness-pill,
 .spirit-forward-pill {
     text-transform: uppercase;
-    letter-spacing: 0.1em;
-    font-size: 0.7rem;
+    letter-spacing: 0.09em;
+    font-size: 0.78rem;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.75);
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    padding: 6px 12px;
-    border-radius: 20px;
+    color: rgba(255, 255, 255, 0.62);
+    background: none;
+    border: none;
+    padding: 0;
     font-variant-numeric: tabular-nums;
 }
+
+.spirit-forward-pill::before {
+    content: "|";
+    margin-right: 6px;
+    color: rgba(255, 255, 255, 0.38);
+}
+
 
 .sweetness-badge {
     text-transform: uppercase;
@@ -159,7 +165,7 @@ body {
 
 .recipe-title {
     font-size: 2.1rem;
-    margin: 5px 0 16px 0;
+    margin: 0 0 14px 0;
     font-weight: 800;
     letter-spacing: 0.02em;
     text-transform: uppercase;

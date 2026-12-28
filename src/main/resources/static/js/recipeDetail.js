@@ -305,9 +305,7 @@ function renderFullRecipe(drink) {
     </div>
 
     <div class="recipe-header">
-        <div class="recipe-title-section">
-            <h2 class="recipe-title">${formattedTitle}</h2>
-
+     <div class="recipe-title-section">
             <div class="category-wrapper">
                 ${hasCategory ? drink.categories.map(cat => `
                         <a href="index.html?category=${encodeURIComponent(cat)}" class="category-link">${escapeHtml(cat)}</a>
@@ -315,6 +313,8 @@ function renderFullRecipe(drink) {
         : ''
     }
             </div>
+
+            <h2 class="recipe-title">${formattedTitle}</h2>
 
             <div class="sweetness-wrapper">
                 <span class="sweetness-pill">Sweetness: ${escapeHtml(drink.sweetnessScore ?? '')}</span>
