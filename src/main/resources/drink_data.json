@@ -10,7 +10,7 @@
       {"name": "Sweet vermouth", "quantity": 30, "unit": "ml", "is_alcoholic": true},
       {"name": "Prosecco", "quantity": 30, "unit": "ml", "is_alcoholic": true}
     ],
-    "instructions": "Pour Campari and vermouth into an ice-filled Old-Fashioned glass. Top it off with the prosecco, stir the drink carefully and garnish with an orange peel. "
+    "instructions": "Pour Campari and vermouth into an ice-filled Old-Fashioned glass. Top it off with the prosecco, stir the drink carefully and garnish with an orange peel."
   },
 
   // GIN
@@ -51,7 +51,7 @@
       {"name": "Fresh cucumber", "quantity": 3, "unit": "slices", "is_alcoholic": false},
       {"name": "Fresh mint", "quantity": 3, "unit": "leaves", "is_alcoholic": false}
     ],
-    "instructions": "Muddle the cucumber slices in a shake. Add mint and the remaining ingredients. Shake with ice until chilled and double strain into a cocktail glass of choice. "
+    "instructions": "Muddle the cucumber slices in a shaker. Add mint and the remaining ingredients. Shake with ice until chilled and double strain into a cocktail glass of choice."
   },
   {
     "name": "Fallen Angel",
@@ -64,7 +64,7 @@
       {"name": "Lime juice", "quantity": 15, "unit": "ml", "is_alcoholic": false},
       {"name": "Angostura bitter", "quantity": 1, "unit": "dash", "is_alcoholic": true}
     ],
-    "instructions": "Pour all ingredients into a shaker with ice. Shake until well-chilled. Strain into a cocktail glass of choice and garnish with a mint sprig"
+    "instructions": "Pour all ingredients into a shaker with ice. Shake until well-chilled. Strain into a cocktail glass of choice and garnish with a mint sprig."
   },
   {
     "name": "French 75",
@@ -77,7 +77,18 @@
       {"name": "Syrup", "quantity": 30, "unit": "ml", "is_alcoholic": false},
       {"name": "Champagne", "quantity": 90, "unit": "ml", "is_alcoholic": true}
     ],
-    "instructions": "Pour gin, syrup and lemon juice into a shaker with ice. Shake until well-chilled. Strain into a champagne-/ or coupe glass and top it off with the champagne."
+    "instructions": "Pour gin, syrup and lemon juice into a shaker with ice. Shake until well-chilled. Strain into a champagne or coupe glass and top it off with the champagne."
+  },
+  {
+    "name": "Gin and Tonic",
+    "sweetness_score": -1,
+    "spirit_forward_score": 2,
+    "categories": ["Classic"],
+    "ingredients": [
+      {"name": "Gin", "quantity": 50, "unit": "ml", "is_alcoholic": true},
+      {"name": "Tonic water", "quantity": 120, "unit": "ml", "is_alcoholic": false}
+    ],
+    "instructions": "Fill a highball glass with plenty of fresh ice. Pour in the gin, top with tonic water, and stir gently once or twice to combine. Garnish with a lime wheel."
   },
   {
     "name": "Gin Basil Smash",
@@ -86,8 +97,8 @@
     "categories": ["Modern"],
     "ingredients": [
       {"name": "Gin", "quantity": 60, "unit": "ml", "is_alcoholic": true},
-      {"name": "Lemon juice", "quantity": 2, "unit": "ml", "is_alcoholic": false},
-      {"name": "Syrup", "quantity": 2, "unit": "ml", "is_alcoholic": false},
+      {"name": "Lemon juice", "quantity": 20, "unit": "ml", "is_alcoholic": false},
+      {"name": "Syrup", "quantity": 20, "unit": "ml", "is_alcoholic": false},
       {"name": "Fresh basil", "quantity": 12, "unit": "leaves", "is_alcoholic": false}
     ],
     "instructions": "Muddle the basil together with syrup in a shaker. Add gin, lemon juice and ice. Shake until well-chilled and strain into an ice-filled Old-Fashioned glass. Garnish with a basil sprig."
@@ -104,7 +115,7 @@
       {"name": "Fresh mint", "quantity": 8, "unit": "leaves", "is_alcoholic": false},
       {"name": "Ginger beer", "quantity": 30, "unit": "ml", "is_alcoholic": false}
     ],
-    "instructions": "Muddle the mint together with syrup and lime juice in a shaker. Add gin and ice. Shake well to chill the drink and strain into an ice-filled Highball-glass. Top it off with ginger beer and garnish with a mint sprig."
+    "instructions": "Muddle the mint together with syrup and lime juice in a shaker. Add gin and ice. Shake well to chill the drink and strain into an ice-filled Highball glass. Top it off with ginger beer and garnish with a mint sprig."
   },
   {
     "name": "Gin Sour",
@@ -117,7 +128,7 @@
       {"name": "Syrup", "quantity": 20, "unit": "ml", "is_alcoholic": false},
       {"name": "Egg white", "quantity": 30, "unit": "ml", "is_alcoholic": false}
     ],
-    "instructions": "Pour all ingredients into a shaker. Dry shake first to create foam, add ice and shake again to well-chilled. Strain into a coupe glass."
+    "instructions": "Pour all ingredients into a shaker. Dry shake first to create foam, add ice and shake again until well-chilled. Strain into a coupe glass."
   },
   {
     "name": "Gimlet",
@@ -141,7 +152,7 @@
       {"name": "Sweet vermouth", "quantity": 30, "unit": "ml", "is_alcoholic": true},
       {"name": "Campari", "quantity": 30, "unit": "ml", "is_alcoholic": true}
     ],
-    "instructions": "Stir all ingredients in a ice-filled mixing glass until the drink becomes well-chilled. Add a big ice-cube to an Old-Fashioned glass and strain the drink over it. Add zest from an orange peel by squeezing it over the drink, then drop it in the glass as garnish."
+    "instructions": "Stir all ingredients in an ice-filled mixing glass until the drink becomes well-chilled. Add a big ice cube to an Old-Fashioned glass and strain the drink over it. Add zest from an orange peel by squeezing it over the drink, then drop it in the glass as garnish."
   },
   {
     "name": "Negroni Sour",
@@ -167,8 +178,8 @@
       {"name": "Gin", "quantity": 60, "unit": "ml", "is_alcoholic": true},
       {"name": "Cointreau", "quantity": 20, "unit": "ml", "is_alcoholic": true},
       {"name": "Lime juice", "quantity": 20, "unit": "ml", "is_alcoholic": false},
-      {"name": "Angostura bitter", "quantity": 1, "unit": "dashes", "is_alcoholic": true},
-      {"name": "Orange bitter", "quantity": 1, "unit": "dashes", "is_alcoholic": true}
+      {"name": "Angostura bitter", "quantity": 1, "unit": "dash", "is_alcoholic": true},
+      {"name": "Orange bitter", "quantity": 1, "unit": "dash", "is_alcoholic": true}
     ],
     "instructions": "Pour all ingredients in a shaker with ice. Shake until well-chilled and strain into a cocktail glass of choice."
   },
@@ -179,14 +190,15 @@
     "categories": ["Classic"],
     "ingredients": [
       {"name": "Gin", "quantity": 60, "unit": "ml", "is_alcoholic": true},
+      {"name": "Lemon juice", "quantity": 15, "unit": "ml", "is_alcoholic": false},
       {"name": "Lime juice", "quantity": 15, "unit": "ml", "is_alcoholic": false},
       {"name": "Syrup", "quantity": 15, "unit": "ml", "is_alcoholic": false},
       {"name": "Cream", "quantity": 30, "unit": "ml", "is_alcoholic": false},
       {"name": "Egg white", "quantity": 30, "unit": "ml", "is_alcoholic": false},
-      {"name": "Soda", "quantity": 30, "unit": "ml", "is_alcoholic": false},
-      {"name": "Orange blossom water", "quantity": 30, "unit": "dashes", "is_alcoholic": false}
+      {"name": "Soda", "quantity": 60, "unit": "ml", "is_alcoholic": false},
+      {"name": "Orange blossom water", "quantity": 3, "unit": "dashes", "is_alcoholic": false}
     ],
-    "instructions": "Pour all ingredients except for the soda into a shaker. Add ice and shake until well-chilled. Strain into a Collins glass and top if off with soda."
+    "instructions": "Pour all ingredients except for the soda into a shaker. Add ice and shake until well-chilled. Strain into a Collins glass and top it off with soda."
   },
   {
     "name": "Silver Fizz",
@@ -200,7 +212,7 @@
       {"name": "Egg white", "quantity": 30, "unit": "ml", "is_alcoholic": false},
       {"name": "Soda", "quantity": 50, "unit": "ml", "is_alcoholic": false}
     ],
-    "instructions": "Pour all ingredients except for the soda into a shaker. Dry shake first to create foam, add ice and shake again to chill the drink. Strain into a ice-filled highball glass and top it off with soda. Garnish with a lemon slice."
+    "instructions": "Pour all ingredients except for the soda into a shaker. Dry shake first to create foam, add ice and shake again to chill the drink. Strain into an ice-filled highball glass and top it off with soda. Garnish with a lemon slice."
   },
   {
     "name": "Southside",
@@ -213,7 +225,7 @@
       {"name": "Syrup", "quantity": 20, "unit": "ml", "is_alcoholic": false},
       {"name": "Fresh mint", "quantity": 8, "unit": "leaves", "is_alcoholic": false}
     ],
-    "instructions": "Carefully muddle the mint leaves together with the syrup in a shaker. Add the remaining ingredients as well as ice and shake until well-chilled. Double strain into a coupe glass and garnish with a mint leaf. "
+    "instructions": "Carefully muddle the mint leaves together with the syrup in a shaker. Add the remaining ingredients as well as ice and shake until well-chilled. Double strain into a coupe glass and garnish with a mint leaf."
   },
   {
     "name": "Tom Collins",
@@ -226,7 +238,7 @@
       {"name": "Syrup", "quantity": 15, "unit": "ml", "is_alcoholic": false},
       {"name": "Soda", "quantity": 50, "unit": "ml", "is_alcoholic": false}
     ],
-    "instructions": "Pour all ingredients into a shaker with ice and shake until well-chilled. Strain into a ice-filled Collins glass. Top it off with soda and garnish with a lemon slice."
+    "instructions": "Pour all ingredients into a shaker with ice and shake until well-chilled. Strain into an ice-filled Collins glass. Top it off with soda and garnish with a lemon slice."
   },
   {
     "name": "White Lady",
@@ -238,7 +250,7 @@
       {"name": "Cointreau", "quantity": 20, "unit": "ml", "is_alcoholic": true},
       {"name": "Lemon juice", "quantity": 20, "unit": "ml", "is_alcoholic": false}
     ],
-    "instructions": "Pour gin, cointreau and lemon juice into a shaker with ice. Shake until well-chilled and strain into a cocktail glass of choice."
+    "instructions": "Pour gin, Cointreau and lemon juice into a shaker with ice. Shake until well-chilled and strain into a cocktail glass of choice."
   },
 
   // LIQUEUR
@@ -267,7 +279,7 @@
       {"name": "Syrup", "quantity": 20, "unit": "ml", "is_alcoholic": false},
       {"name": "Egg white", "quantity": 30, "unit": "ml", "is_alcoholic": false}
     ],
-    "instructions": "Pour all ingredients into a shaker. Dry shake first to create foam, add ice and shake again to well-chilled. Strain into an Old-Fashioned glass and garnish with a maraschino-cherry."
+    "instructions": "Pour all ingredients into a shaker. Dry shake first to create foam, add ice and shake again until well-chilled. Strain into an Old-Fashioned glass and garnish with a maraschino cherry."
   },
   {
     "name": "Limoncello Sour",
@@ -280,7 +292,7 @@
       {"name": "Syrup", "quantity": 20, "unit": "ml", "is_alcoholic": false},
       {"name": "Egg white", "quantity": 30, "unit": "ml", "is_alcoholic": false}
     ],
-    "instructions": "Pour all ingredients into a shaker. Dry shake first to create foam, add ice and shake again to well-chilled. Strain into a coupe glass an garnish with a lemon slice."
+    "instructions": "Pour all ingredients into a shaker. Dry shake first to create foam, add ice and shake again until well-chilled. Strain into a coupe glass and garnish with a lemon slice."
   },
 
   // ROM
@@ -295,7 +307,7 @@
       {"name": "Honey syrup", "quantity": 15, "unit": "ml", "is_alcoholic": false},
       {"name": "Champagne", "quantity": 30, "unit": "ml", "is_alcoholic": true}
     ],
-    "instructions": "Pour rum, lime juice and syrup into a shaker with ice. Shake until well-chilled. Strain into a coupe glass and top if off with champagne. Garnish with a mint leaf. "
+    "instructions": "Pour rum, lime juice and syrup into a shaker with ice. Shake until well-chilled. Strain into a coupe glass and top it off with champagne. Garnish with a mint leaf."
   },
   {
     "name": "Cuba Libre",
@@ -307,7 +319,7 @@
       {"name": "Lime juice", "quantity": 15, "unit": "ml", "is_alcoholic": false},
       {"name": "Coca-Cola", "quantity": 120, "unit": "ml", "is_alcoholic": false}
     ],
-    "instructions": "Pour rum and lime juice into a ice-filled highball glass. Top it off with Coca-Cola and stir carefully. Garnish with a lime while."
+    "instructions": "Pour rum and lime juice into an ice-filled highball glass. Top it off with Coca-Cola and stir carefully. Garnish with a lime wheel."
   },
   {
     "name": "Daiquiri",
@@ -331,7 +343,7 @@
       {"name": "Lime juice", "quantity": 15, "unit": "ml", "is_alcoholic": false},
       {"name": "Ginger beer", "quantity": 100, "unit": "ml", "is_alcoholic": false}
     ],
-    "instructions": "Pour rum and lime juice into a ice-filled highball glass. Add ginger beer and stir the drink carefully. Garnish with a lime wedge."
+    "instructions": "Pour rum and lime juice into an ice-filled highball glass. Add ginger beer and stir the drink carefully. Garnish with a lime wedge."
   },
   {
     "name": "Fidel Castro",
@@ -343,7 +355,7 @@
       {"name": "Lime juice", "quantity": 15, "unit": "ml", "is_alcoholic": false},
       {"name": "Ginger ale", "quantity": 100, "unit": "ml", "is_alcoholic": false}
     ],
-    "instructions": "Pour rum and lime juice into a ice-filled highball glass. Add ginger ale and stir the drink carefully. Garnish with a lime while."
+    "instructions": "Pour rum and lime juice into an ice-filled highball glass. Add ginger ale and stir the drink carefully. Garnish with a lime wheel."
   },
   {
     "name": "Hotel Nacional",
@@ -357,7 +369,7 @@
       {"name": "Lime juice", "quantity": 15, "unit": "ml", "is_alcoholic": false},
       {"name": "Syrup", "quantity": 15, "unit": "ml", "is_alcoholic": false}
     ],
-    "instructions": "Combine all ingredients into a shaker with ice. Shake until well-chilled. Pour into a cocktail glass of choice and garnish with a lime while."
+    "instructions": "Combine all ingredients in a shaker with ice. Shake until well-chilled. Pour into a cocktail glass of choice and garnish with a lime wheel."
   },
   {
     "name": "Jungle Bird",
@@ -371,7 +383,7 @@
       {"name": "Lime juice", "quantity": 15, "unit": "ml", "is_alcoholic": false},
       {"name": "Syrup", "quantity": 15, "unit": "ml", "is_alcoholic": false}
     ],
-    "instructions": "Combine all ingredients into shaker with ice. Shake until well-chilled. Strain into an Old-Fashioned glass and garnish with a pineapple leaf."
+    "instructions": "Combine all ingredients in a shaker with ice. Shake until well-chilled. Strain into an Old-Fashioned glass and garnish with a pineapple leaf."
   },
   {
     "name": "Mojito",
@@ -385,7 +397,7 @@
       {"name": "Fresh mint", "quantity": 8, "unit": "leaves", "is_alcoholic": false},
       {"name": "Soda", "quantity": 40, "unit": "ml", "is_alcoholic": false}
     ],
-    "instructions": "Pour rum, lime juice and syrup into a cocktail-glass of choice. Add the mint leaves and muddle carefully. Fill up the glass with crushed ice and stir. Top it off with soda and garnish with a lime wedge."
+    "instructions": "Pour rum, lime juice and syrup into a cocktail glass of choice. Add the mint leaves and muddle carefully. Fill up the glass with crushed ice and stir. Top it off with soda and garnish with a lime wedge."
   },
   {
     "name": "Old Cuban",
@@ -400,7 +412,7 @@
       {"name": "Champagne", "quantity": 60, "unit": "ml", "is_alcoholic": true},
       {"name": "Angostura bitter", "quantity": 2, "unit": "dashes", "is_alcoholic": true}
     ],
-    "instructions": "Combine all ingredients except from the champagne into a shaker with ice. Shake until well chilled and double strain into a cocktail glass of choice. Top it off with the champagne and garnish with a mint leaf. "
+    "instructions": "Combine all ingredients except for the champagne in a shaker with ice. Shake until well-chilled and double strain into a cocktail glass of choice. Top it off with the champagne and garnish with a mint leaf."
   },
   {
     "name": "Piña Colada",
@@ -413,7 +425,7 @@
       {"name": "Lime juice", "quantity": 15, "unit": "ml", "is_alcoholic": false},
       {"name": "Sweetened coconut milk", "quantity": 45, "unit": "ml", "is_alcoholic": false}
     ],
-    "instructions": "Pour all ingredients into a shaker with ice and shake until well-chilled. Strain into a Hurricane glass with crushed ice. Garnish with a pineapple slice. "
+    "instructions": "Pour all ingredients into a shaker with ice and shake until well-chilled. Strain into a Hurricane glass with crushed ice. Garnish with a pineapple slice."
   },
   {
     "name": "Rum Collins",
@@ -426,7 +438,7 @@
       {"name": "Syrup", "quantity": 15, "unit": "ml", "is_alcoholic": false},
       {"name": "Soda", "quantity": 50, "unit": "ml", "is_alcoholic": false}
     ],
-    "instructions": "Pour all ingredients into a shaker with ice and shake until well-chilled. Strain into a ice-filled Collins glass. Top it off with soda and garnish with a lemon slice."
+    "instructions": "Pour all ingredients into a shaker with ice and shake until well-chilled. Strain into an ice-filled Collins glass. Top it off with soda and garnish with a lemon slice."
   },
   {
     "name": "Rum Sour",
@@ -446,6 +458,19 @@
   // SPARKLING
 
   // TEQUILA
+  {
+    "name": "Margarita",
+    "categories": ["Classic"],
+    "sweetness_score": 0,
+    "spirit_forward_score": 3,
+    "ingredients": [
+      {"name": "Tequila blanco", "quantity": 60, "unit": "ml", "is_alcoholic": true},
+      {"name": "Lime juice", "quantity": 30, "unit": "ml", "is_alcoholic": false},
+      {"name": "Cointreau", "quantity": 20, "unit": "ml", "is_alcoholic": true},
+      {"name": "Syrup", "quantity": 10, "unit": "ml", "is_alcoholic": false}
+    ],
+    "instructions": "Add tequila, lime juice, Cointreau, and syrup to a shaker with ice. Shake until well-chilled. Strain into a chilled glass, optionally with a salted rim, and garnish with a lime wheel."
+  },
   {
     "name": "Mexican Mule",
     "sweetness_score": 0,
@@ -495,7 +520,7 @@
       {"name": "Agave syrup", "quantity": 7.5, "unit": "ml", "is_alcoholic": false},
       {"name": "Angostura bitter", "quantity": 2, "unit": "dashes", "is_alcoholic": true}
     ],
-    "instructions": "Stir all ingredients in an ice-filled mixing glass until well-chilled. Add a big ice cube to an Old-Fashioned glass and strain the drink over it. Add zest from an lime peel over the drink, then drop it in as garnish."
+    "instructions": "Stir all ingredients in an ice-filled mixing glass until well-chilled. Add a big ice cube to an Old-Fashioned glass and strain the drink over it. Add zest from a lime peel over the drink, then drop it in as garnish."
   },
 
   // VODKA
@@ -522,7 +547,7 @@
       {"name": "Cointreau", "quantity": 20, "unit": "ml", "is_alcoholic": true},
       {"name": "Lime juice", "quantity": 20, "unit": "ml", "is_alcoholic": false}
     ],
-    "instructions": "Pour all ingredients into a shaker, add ice and shake until well-chilled. Strain into a Martini-glass and garnish with a lime wheel."
+    "instructions": "Pour all ingredients into a shaker, add ice and shake until well-chilled. Strain into a Martini glass and garnish with a lime wheel."
   },
   {
     "name": "Lemon Drop",
@@ -535,7 +560,7 @@
       {"name": "Lemon juice", "quantity": 30, "unit": "ml", "is_alcoholic": false},
       {"name": "Syrup", "quantity": 30, "unit": "ml", "is_alcoholic": false}
     ],
-    "instructions": "Coat the rim of a Martini-glass with lemon juice and and dip it in sugar. Pour all ingredients into a shaker, add ice and shake until well-chilled. Stain onto the prepared glass and garnish with a lemon peel."
+    "instructions": "Coat the rim of a Martini glass with lemon juice and dip it in sugar. Pour all ingredients into a shaker, add ice and shake until well-chilled. Strain into the prepared glass and garnish with a lemon peel."
   },
   {
     "name": "Moscow Mule",
@@ -561,7 +586,20 @@
       {"name": "Sweet vermouth", "quantity": 30, "unit": "ml", "is_alcoholic": true},
       {"name": "Campari", "quantity": 30, "unit": "ml", "is_alcoholic": true}
     ],
-    "instructions": "Stir all ingredients in a ice-filled mixing glass until the drink becomes well-chilled. Add a big ice-cube to an Old-Fashioned glass and strain the drink over it. Add zest from an orange peel by squeezing it over the drink, then drop it in the glass as garnish."
+    "instructions": "Stir all ingredients in an ice-filled mixing glass until the drink becomes well-chilled. Add a big ice cube to an Old-Fashioned glass and strain the drink over it. Add zest from an orange peel by squeezing it over the drink, then drop it in the glass as garnish."
+  },
+  {
+    "name": "French 95",
+    "sweetness_score": -1,
+    "spirit_forward_score": 3,
+    "categories": ["Modern"],
+    "ingredients": [
+      {"name": "Bourbon", "quantity": 45, "unit": "ml", "is_alcoholic": true},
+      {"name": "Champagne", "quantity": 75, "unit": "ml", "is_alcoholic": true},
+      {"name": "Lemon juice", "quantity": 30, "unit": "ml", "is_alcoholic": false},
+      {"name": "Syrup", "quantity": 15, "unit": "ml", "is_alcoholic": false}
+    ],
+    "instructions": "Pour bourbon, lemon juice, and syrup into a shaker with ice. Shake until well-chilled, strain into a coupe glass, and top with champagne or sparkling wine."
   },
   {
     "name": "Gold Rush",
@@ -573,7 +611,7 @@
       {"name": "Lemon juice", "quantity": 20, "unit": "ml", "is_alcoholic": false},
       {"name": "Honey syrup", "quantity": 20, "unit": "ml", "is_alcoholic": false}
     ],
-    "instructions": "Combine all ingredients in a shaker together with ice. Shake until well-chilled. Strain into an ice-filled Old-Fashioned glass and garnish with a lemon slice."
+    "instructions": "Combine all ingredients in a shaker together with ice. Shake until well-chilled. Strain into an ice-filled Old-Fashioned glass and garnish with a lemon peel or slice."
   },
   {
     "name": "Horse's Neck",
@@ -582,11 +620,24 @@
     "categories": ["Moscow Mule"],
     "ingredients": [
       {"name": "Bourbon", "quantity": 60, "unit": "ml", "is_alcoholic": true},
-      {"name": "Ginger Ale", "quantity": 120, "unit": "ml", "is_alcoholic": false},
+      {"name": "Ginger ale", "quantity": 120, "unit": "ml", "is_alcoholic": false},
       {"name": "Lemon peel", "quantity": 1, "unit": "spiral", "is_alcoholic": false}
     ],
-    "instructions": "Wrap a long lemon peel to the inside of a ice-filled highball glass. Add bourbon, fill up the rest of the glass with ginger ale and stir the drink carefully."
-
+    "instructions": "Wrap a long lemon peel to the inside of an ice-filled highball glass. Add bourbon, fill up the rest of the glass with ginger ale and stir the drink carefully."
+  },
+  {
+    "name": "Lynchburg Lemonade",
+    "categories": ["Modern"],
+    "sweetness_score": 2,
+    "spirit_forward_score": 1,
+    "ingredients": [
+      {"name": "Tennessee whiskey", "quantity": 30, "unit": "ml", "is_alcoholic": true},
+      {"name": "Cointreau", "quantity": 30, "unit": "ml", "is_alcoholic": true},
+      {"name": "Syrup", "quantity": 15, "unit": "ml", "is_alcoholic": false},
+      {"name": "Lemon juice", "quantity": 15, "unit": "ml", "is_alcoholic": false},
+      {"name": "Soda", "quantity": 120, "unit": "ml", "is_alcoholic": false}
+    ],
+    "instructions": "Add whiskey, Cointreau, syrup, and lemon juice to a shaker with ice. Shake briefly to combine and strain into a highball glass with ice. Top it off with soda and garnish with a lemon wheel."
   },
   {
     "name": "New York Sour",
@@ -600,7 +651,7 @@
       {"name": "Egg white", "quantity": 30, "unit": "ml", "is_alcoholic": false},
       {"name": "Red wine", "quantity": 15, "unit": "ml", "is_alcoholic": true}
     ],
-    "instructions": "Combine bourbon, lemon juice, syrup and egg white in a shaker. Dry shake first to create foam, add ice and shake again to chill the drink. Strain into an Old-Fashioned glass. Carefully float the red wine on top off the drink by pouring it over the back of a spoon."
+    "instructions": "Combine bourbon, lemon juice, syrup and egg white in a shaker. Dry shake first to create foam, add ice and shake again to chill the drink. Strain into an Old-Fashioned glass. Carefully float the red wine on top of the drink by pouring it over the back of a spoon."
   },
   {
     "name": "Old Fashioned",
@@ -612,7 +663,7 @@
       {"name": "Syrup", "quantity": 10, "unit": "ml", "is_alcoholic": false},
       {"name": "Angostura bitter", "quantity": 2, "unit": "dashes", "is_alcoholic": true}
     ],
-    "instructions": "Stir all ingredients in a ice-filled mixing glass until the drink becomes well-chilled. Add a big ice-cube to an Old-Fashioned glass and strain the drink over it. Add zest from an orange peel by squeezing it over the drink, then drop it in the glass as garnish. "
+    "instructions": "Stir all ingredients in an ice-filled mixing glass until the drink becomes well-chilled. Add a big ice cube to an Old-Fashioned glass and strain the drink over it. Add zest from an orange peel by squeezing it over the drink, then drop it in the glass as garnish."
   },
   {
     "name": "Penicillin",
@@ -626,7 +677,7 @@
       {"name": "Fresh ginger", "quantity": 3, "unit": "slices", "is_alcoholic": false},
       {"name": "Single malt scottish whiskey", "quantity": 7.5, "unit": "ml", "is_alcoholic": true}
     ],
-    "instructions": "Muddle the ginger in a shaker and add the remaining ingredients, except for the single malt whiskey. Add ice and shake until well-chilled. Double strain into an ice-filled Old-Fashioned glass. Carefully float the single malt whiskey on top off the drink by pouring it over the back of a spoon. Garnish with a lemon slice."
+    "instructions": "Muddle the ginger in a shaker and add the remaining ingredients, except for the single malt whiskey. Add ice and shake until well-chilled. Double strain into an ice-filled Old-Fashioned glass. Carefully float the single malt whiskey on top of the drink by pouring it over the back of a spoon."
   },
   {
     "name": "Rattlesnake",
@@ -655,7 +706,7 @@
       {"name": "Ginger beer", "quantity": 100, "unit": "ml", "is_alcoholic": false},
       {"name": "Angostura bitter", "quantity": 2, "unit": "dashes", "is_alcoholic": true}
     ],
-    "instructions": "Pour bourbon, gin, lime juice into a shaker with ice. Shake until well-chilled. Strain into a ice-filled Collins glass and top it off with the ginger beer. Stir carefully and garish with a mint sprig."
+    "instructions": "Pour bourbon, gin, and lime juice into a shaker with ice. Shake until well-chilled. Strain into an ice-filled Collins glass and top it off with the ginger beer. Stir carefully and garnish with a mint sprig."
   },
   {
     "name": "Whiskey Daisy",
@@ -681,7 +732,7 @@
       {"name": "Lemon wedges", "quantity": 3, "unit": "wedges", "is_alcoholic": false},
       {"name": "Fresh mint", "quantity": 6, "unit": "leaves", "is_alcoholic": false}
     ],
-    "instructions": "Muddle the lemon wedges in a shaker. Add bourbon, syrup, mint leaves as well as ice and shake until well-chilled. Double strain into a Old-Fashioned glass filled with ice. Garnish with a mint sprig."
+    "instructions": "Muddle the lemon wedges in a shaker. Add bourbon, syrup, mint leaves as well as ice and shake until well-chilled. Double strain into an Old-Fashioned glass filled with ice. Garnish with a mint sprig."
   },
   {
     "name": "Whiskey Sour",

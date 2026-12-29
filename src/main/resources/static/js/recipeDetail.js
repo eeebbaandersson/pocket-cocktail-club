@@ -1,5 +1,8 @@
 let currentMultiplier = 1;
 let currentDrinkData = null;
+let activeRecipeKeydownHandler = null;
+
+const NAV_LIST_STORAGE_KEY = 'pcc_recipe_nav_list';
 
 document.addEventListener('DOMContentLoaded', async () => {
     const params = new URLSearchParams(window.location.search);
@@ -39,11 +42,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             );
         }
 
+        currentMultiplier = 1;
         currentDrinkData = {
             ...drink,
             ingredients: getSortedIngredients(drink?.ingredients)
         };
         renderFullRecipe(currentDrinkData);
+        setupRecipeNavigation(currentDrinkData);
     } catch (error) {
         console.error('Error loading recipe detail:', error);
         if (content) {
@@ -120,6 +125,75 @@ async function loadDrink({ rawId, rawName, rawSlug }) {
     }
 
     return null;
+}
+
+function getRecipeNavList() {
+    try {
+        const raw = sessionStorage.getItem(NAV_LIST_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+function getCurrentNavIndex(list, drink) {
+    if (!drink || list.length === 0) return -1;
+    if (drink.id != null) {
+        const byId = list.findIndex(item => item.id != null && String(item.id) === String(drink.id));
+        if (byId !== -1) return byId;
+    }
+    const slug = slugifyDrinkName(drink.name);
+    return list.findIndex(item => item.slug === slug);
+}
+
+function navigateToRecipe(item) {
+    if (!item) return;
+    if (item.id != null) {
+        window.location.href = `recipeDetail.html?id=${encodeURIComponent(item.id)}`;
+    } else if (item.name) {
+        window.location.href = `recipeDetail.html?name=${encodeURIComponent(item.name)}`;
+    }
+}
+
+function setupRecipeNavigation(currentDrink) {
+    const prevBtn = document.getElementById('prevRecipeBtn');
+    const nextBtn = document.getElementById('nextRecipeBtn');
+    if (!prevBtn || !nextBtn) return;
+
+    if (activeRecipeKeydownHandler) {
+        document.removeEventListener('keydown', activeRecipeKeydownHandler);
+        activeRecipeKeydownHandler = null;
+    }
+
+    const list = getRecipeNavList();
+    const index = getCurrentNavIndex(list, currentDrink);
+
+    if (index === -1 || list.length <= 1) {
+        prevBtn.style.display = 'none';
+        nextBtn.style.display = 'none';
+        return;
+    }
+
+    const prevItem = index > 0 ? list[index - 1] : null;
+    const nextItem = index < list.length - 1 ? list[index + 1] : null;
+
+    prevBtn.style.display = '';
+    nextBtn.style.display = '';
+    prevBtn.disabled = !prevItem;
+    nextBtn.disabled = !nextItem;
+
+    prevBtn.onclick = () => navigateToRecipe(prevItem);
+    nextBtn.onclick = () => navigateToRecipe(nextItem);
+
+    activeRecipeKeydownHandler = (e) => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+        if (e.key === 'ArrowLeft' && prevItem) navigateToRecipe(prevItem);
+        if (e.key === 'ArrowRight' && nextItem) navigateToRecipe(nextItem);
+    };
+    document.addEventListener('keydown', activeRecipeKeydownHandler);
 }
 
 function slugifyDrinkName(name) {
@@ -292,7 +366,7 @@ function renderFullRecipe(drink) {
     const safeImageUrl = toSafeImageUrl(drink.imageUrl);
 
     content.innerHTML = `
-    <div class="recipe-hero-media ${safeImageUrl ? '' : 'is-fallback'}">
+<div class="recipe-hero-media ${safeImageUrl ? '' : 'is-fallback'}">
         ${safeImageUrl ? `
             <img
                 src="${escapeHtml(safeImageUrl)}"
@@ -302,6 +376,18 @@ function renderFullRecipe(drink) {
             />
         ` : ''}
         <span class="recipe-hero-placeholder" aria-hidden="true">IMG</span>
+
+        <button type="button" id="prevRecipeBtn" class="recipe-nav-btn recipe-nav-btn--prev" aria-label="Previous recipe" style="display: none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+        </button>
+
+        <button type="button" id="nextRecipeBtn" class="recipe-nav-btn recipe-nav-btn--next" aria-label="Next recipe" style="display: none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </button>
     </div>
 
     <div class="recipe-header">
@@ -327,7 +413,7 @@ function renderFullRecipe(drink) {
         <div class="drink-counter-row">
             <div class="drink-counter">
                 <button type="button" id="decreaseBtn" class="counter-button" onclick="changeServings(-1)" ${currentMultiplier === 1 ? 'disabled' : ''}>-</button>
-                <span id="drinkCountText">1 Drink</span>
+                <span id="drinkCountText">${currentMultiplier} ${currentMultiplier === 1 ? 'Drink' : 'Drinks'}</span>
                 <button type="button" class="counter-button" onclick="changeServings(1)" aria-label="Increase servings">+</button>
             </div>
         </div>

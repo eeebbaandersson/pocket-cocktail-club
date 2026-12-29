@@ -268,7 +268,7 @@ public class DrinkService {
 
         switch (normalized) {
             case "whiskey" -> searchTerms.addAll(Arrays.asList("whiskey", "bourbon", "rye", "scotch",
-                    "rye whiskey", "scottish whiskey", "single malt scottish whiskey"
+                    "rye whiskey", "scottish whiskey", "single malt scottish whiskey", "tennessee whiskey"
             ));
             case "rum" -> searchTerms.addAll(Arrays.asList("white rum", "dark rum", "rum"));
             case "coffee" -> searchTerms.addAll(Arrays.asList("espresso", "cold-brew", "coffee"));
