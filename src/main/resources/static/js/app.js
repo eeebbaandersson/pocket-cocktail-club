@@ -1,4 +1,11 @@
 const PAGE_SIZE = 20;
+const NAV_LIST_STORAGE_KEY = 'pcc_recipe_nav_list';
+const FILTER_STATE_STORAGE_KEY = 'pcc_filter_state';
+const SCROLL_STATE_STORAGE_KEY = 'pcc_scroll_y';
+
+if ('scrollRestoration' in window.history) {
+    window.history.scrollRestoration = 'manual';
+}
 
 let currentDisplayedDrinks = [];
 let currentResultsTitle = 'Recipes';
@@ -26,8 +33,6 @@ let activeQuery = {
     spiritForward: null
 };
 
-
-
 document.addEventListener('DOMContentLoaded', async () => {
     const searchInput = document.getElementById('searchInput');
     const searchBtn = document.querySelector('.search-submit-btn');
@@ -50,7 +55,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     const loadMoreBtn = ensureLoadMoreButton();
 
     syncShowMatchesDefaultState();
+
+    const hasUrlCategory = Boolean(getCategoryFromUrl());
+    const restoredFilterState = !hasUrlCategory && restoreFilterState();
+    const savedScrollY = !hasUrlCategory && restoredFilterState ? consumeSavedScrollPosition() : null;
+    syncPanelControlsFromState();
+
     await fetchDrinksPage({ reset: true, page: 0, applyUrlCategory: true });
+
+    if (savedScrollY !== null) {
+        requestAnimationFrame(() => {
+            window.scrollTo({ top: savedScrollY, left: 0, behavior: 'instant' });
+        });
+    } else if (restoredFilterState && activeQuery.type !== 'all') {
+        scrollToResults();
+    }
 
     if (searchInput) {
         searchInput.addEventListener('keypress', (e) => {
@@ -110,6 +129,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             clearCategorySelection();
             activeQuery = spec;
             currentResultsTitle = buildFilterTitle();
+            clearSavedScrollPosition();
+            saveFilterState();
             await fetchDrinksPage({ reset: true, page: 0, scroll: true });
         });
     }
@@ -117,6 +138,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (sortSelect) {
         sortSelect.addEventListener('change', async () => {
             if (hasFilterError) return;
+            clearSavedScrollPosition();
+            saveFilterState();
             await fetchDrinksPage({ reset: true, page: 0 });
         });
     }
@@ -138,6 +161,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 currentResultsTitle = this.innerText.trim();
             }
 
+            clearSavedScrollPosition();
+            saveFilterState();
             await fetchDrinksPage({ reset: true, page: 0 });
         });
     });
@@ -159,6 +184,121 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 });
+
+/* --- SCROLL & FILTER STATE (SESSION STORAGE) --- */
+
+function saveScrollPosition() {
+    try {
+        sessionStorage.setItem(SCROLL_STATE_STORAGE_KEY, String(window.scrollY));
+    } catch {
+        // Ignorera storage-fel
+    }
+}
+
+function clearSavedScrollPosition() {
+    try {
+        sessionStorage.removeItem(SCROLL_STATE_STORAGE_KEY);
+    } catch {
+        // Ignorera storage-fel
+    }
+}
+
+function consumeSavedScrollPosition() {
+    try {
+        const raw = sessionStorage.getItem(SCROLL_STATE_STORAGE_KEY);
+        if (raw === null) return null;
+        sessionStorage.removeItem(SCROLL_STATE_STORAGE_KEY);
+        const y = Number(raw);
+        return Number.isFinite(y) && y > 0 ? y : null;
+    } catch {
+        return null;
+    }
+}
+
+function saveFilterState() {
+    const sortSelect = document.getElementById('sortSelect');
+    const searchInput = document.getElementById('searchInput');
+
+    const state = {
+        activeQuery,
+        currentResultsTitle,
+        sortValue: sortSelect ? sortSelect.value : 'name-asc',
+        searchValue: searchInput ? searchInput.value : '',
+        spirit: currentSelectedSpirit,
+        sweetness: currentSweetnessValue,
+        spiritForward: currentSpiritForwardValue
+    };
+
+    try {
+        sessionStorage.setItem(FILTER_STATE_STORAGE_KEY, JSON.stringify(state));
+    } catch {
+        // Ignorera storage-fel
+    }
+}
+
+function restoreFilterState() {
+    try {
+        const raw = sessionStorage.getItem(FILTER_STATE_STORAGE_KEY);
+        if (!raw) return false;
+
+        const state = JSON.parse(raw);
+        if (!state || typeof state !== 'object' || !state.activeQuery) return false;
+
+        activeQuery = state.activeQuery;
+        currentResultsTitle = state.currentResultsTitle || 'Recipes';
+        currentSelectedSpirit = state.spirit ?? null;
+        currentSweetnessValue = state.sweetness ?? null;
+        currentSpiritForwardValue = state.spiritForward ?? null;
+
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput && typeof state.searchValue === 'string') {
+            searchInput.value = state.searchValue;
+        }
+
+        const sortSelect = document.getElementById('sortSelect');
+        if (sortSelect && state.sortValue) {
+            sortSelect.value = state.sortValue;
+        }
+
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+function syncPanelControlsFromState() {
+    const spiritButtons = document.querySelectorAll('.spirit-btn');
+    spiritButtons.forEach(button => {
+        const label = button.innerText.trim().toLowerCase();
+        button.classList.toggle('active', Boolean(currentSelectedSpirit && label === currentSelectedSpirit));
+    });
+
+    const slider = document.getElementById('sweetnessSlider');
+    const sweetnessContainer = document.querySelector('.sweetness-container');
+    const sweetnessValueEl = document.getElementById('sweetnessValue');
+    if (currentSweetnessValue !== null) {
+        if (slider) slider.value = currentSweetnessValue;
+        if (sweetnessContainer) sweetnessContainer.dataset.active = 'true';
+        if (sweetnessValueEl) sweetnessValueEl.textContent = currentSweetnessValue;
+    }
+
+    const spiritForwardContainer = document.querySelector('.spirit-forward-container');
+    const spiritForwardSlider = document.getElementById('spiritForwardSlider');
+    const spiritForwardValueEl = document.getElementById('spiritForwardValue');
+    if (currentSpiritForwardValue !== null) {
+        if (spiritForwardSlider) spiritForwardSlider.value = currentSpiritForwardValue;
+        if (spiritForwardContainer) spiritForwardContainer.dataset.active = 'true';
+        if (spiritForwardValueEl) spiritForwardValueEl.textContent = currentSpiritForwardValue;
+    }
+
+    if (activeQuery?.type === 'category' && activeQuery.value) {
+        activateCategoryChip(activeQuery.value);
+    }
+
+    if (getPanelFilterSpec()) {
+        scheduleMatchCountUpdate();
+    }
+}
 
 /* --- API & PAGINERING --- */
 
@@ -279,6 +419,8 @@ async function fetchDrinksPage({ reset = true, page = 0, scroll = false, applyUr
             activateCategoryChip(urlCategory);
             activeQuery = { type: 'category', value: urlCategory };
             currentResultsTitle = urlCategory;
+            clearSavedScrollPosition();
+            saveFilterState();
             window.history.replaceState({}, '', 'index.html');
             scroll = true;
         }
@@ -426,6 +568,8 @@ async function handleSearch() {
         currentResultsTitle = `Result for "${terms.join(', ')}"`;
     }
 
+    clearSavedScrollPosition();
+    saveFilterState();
     await fetchDrinksPage({ reset: true, page: 0, scroll: true });
 }
 
@@ -459,6 +603,8 @@ async function handleResetFilter() {
     activeQuery = { type: 'all' };
     currentResultsTitle = 'Recipes';
     syncShowMatchesDefaultState();
+    clearSavedScrollPosition();
+    saveFilterState();
     await fetchDrinksPage({ reset: true, page: 0 });
 }
 
@@ -560,6 +706,10 @@ function renderDrinkGrid(drinks, title, { reset = true, appendFromIndex = 0 } = 
         `;
 
         card.addEventListener('click', () => {
+            saveFilterState();
+            saveRecipeNavList(currentDisplayedDrinks);
+            saveScrollPosition();
+
             if (drink?.id != null) {
                 window.location.href = `recipeDetail.html?id=${encodeURIComponent(drink.id)}`;
                 return;
@@ -616,6 +766,27 @@ function activateCategoryChip(categoryName) {
 
 /* --- HELPERS --- */
 
+function slugifyDrinkName(name) {
+    if (typeof name !== 'string') return '';
+    return name
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+}
+
+function saveRecipeNavList(drinks) {
+    const items = drinks
+        .filter(d => d && (d.id != null || d.name))
+        .map(d => ({
+            id: d.id ?? null,
+            name: d.name ?? '',
+            slug: slugifyDrinkName(d.name)
+        }));
+    sessionStorage.setItem(NAV_LIST_STORAGE_KEY, JSON.stringify(items));
+}
+
 function getIngredientSortRank(ing) {
     const name = (ing?.name || '').toLowerCase().trim();
     const qty = Number(ing?.quantity) || 0;
@@ -623,10 +794,8 @@ function getIngredientSortRank(ing) {
         ing?.isAlcoholic ?? ing?.is_alcoholic ?? ing?.alcoholic
     );
 
-    // 6. Bitters / aromdroppar
     if (name.includes('bitter') || name.includes('blossom water')) return 6;
 
-    // 5. Kolsyra / topping
     if (
         name.includes('soda') ||
         name.includes('ginger beer') ||
@@ -636,7 +805,6 @@ function getIngredientSortRank(ing) {
         return 5;
     }
 
-    // 4. Textur / örter / grönt
     if (
         name.includes('egg') ||
         name.includes('cream') ||
@@ -647,10 +815,8 @@ function getIngredientSortRank(ing) {
         return 4;
     }
 
-    // 3. Syra och sötma (alltid EFTER bas/likör)
     if (name.includes('juice') || name.includes('syrup')) return 3;
 
-    // 1. Bas-sprit
     const isBaseSpirit =
         /\bgin\b/.test(name) ||
         name.includes('rum') ||
@@ -665,7 +831,6 @@ function getIngredientSortRank(ing) {
 
     if (isBaseSpirit && qty >= 25) return 1;
 
-    // 2. Övrig alkohol (vermouth, campari, cointreau, champagne, floatad sprit)
     if (isAlcoholic || isBaseSpirit) return 2;
 
     return 4;

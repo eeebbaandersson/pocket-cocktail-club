@@ -61,6 +61,8 @@ body {
 
 .recipe-hero-placeholder {
     display: none;
+    position: relative;
+    z-index: 1;
 }
 
 .recipe-hero-media.is-fallback {
@@ -78,6 +80,67 @@ body {
     border: 1px dashed rgba(255, 255, 255, 0.3);
     border-radius: 8px;
     padding: 6px 12px;
+}
+
+/* --- RECIPE HERO NAV ARROWS --- */
+
+.recipe-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    width: 38px;
+    height: 38px;
+    opacity: 0.92;
+    background: rgba(15, 34, 54, 0.56);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: var(--border-radius-btn);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.recipe-nav-btn svg {
+    width: 18px;
+    height: 18px;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+
+.recipe-nav-btn--prev {
+    left: 10px;
+}
+
+.recipe-nav-btn--next {
+    right: 10px;
+}
+
+.recipe-nav-btn:hover:not(:disabled),
+.recipe-nav-btn:focus-visible:not(:disabled) {
+    opacity: 1;
+    background: rgba(70, 141, 204, 0.55);
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 0 14px rgba(70, 141, 204, 0.45);
+}
+
+.recipe-nav-btn:active:not(:disabled) {
+    transform: translateY(-50%) scale(0.93);
+}
+
+.recipe-nav-btn:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.7);
+    outline-offset: 2px;
+}
+
+.recipe-nav-btn:disabled {
+    opacity: 0.28;
+    cursor: not-allowed;
+    box-shadow: none;
 }
 
 .recipe-card {
@@ -151,7 +214,6 @@ body {
     margin-right: 6px;
     color: rgba(255, 255, 255, 0.38);
 }
-
 
 .sweetness-badge {
     text-transform: uppercase;
