@@ -205,7 +205,7 @@ public class DrinkServiceTest {
         assertThat(termsCaptor.getValue())
                 .containsExactlyInAnyOrder(
                         "whiskey", "bourbon", "rye", "scotch",
-                        "rye whiskey", "scottish whiskey", "single malt scottish whiskey"
+                        "rye whiskey", "scottish whiskey", "single malt scottish whiskey", "tennessee whiskey"
                 );
     }
 

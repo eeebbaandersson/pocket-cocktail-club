@@ -784,7 +784,11 @@ function saveRecipeNavList(drinks) {
             name: d.name ?? '',
             slug: slugifyDrinkName(d.name)
         }));
-    sessionStorage.setItem(NAV_LIST_STORAGE_KEY, JSON.stringify(items));
+    try {
+        sessionStorage.setItem(NAV_LIST_STORAGE_KEY, JSON.stringify(items));
+    } catch {
+        // Continue to the recipe if storage is unavailable.
+    }
 }
 
 function getIngredientSortRank(ing) {

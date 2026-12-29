@@ -187,7 +187,9 @@ function setupRecipeNavigation(currentDrink) {
     nextBtn.onclick = () => navigateToRecipe(nextItem);
 
     activeRecipeKeydownHandler = (e) => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
         if (e.key === 'ArrowLeft' && prevItem) navigateToRecipe(prevItem);
         if (e.key === 'ArrowRight' && nextItem) navigateToRecipe(nextItem);
     };
