@@ -1,4 +1,4 @@
-import { escapeHtml } from './drinkHelpers.js';
+import { escapeHtml, extractErrorMessage } from './drinkHelpers.js';
 import {
     saveScrollPosition,
     clearSavedScrollPosition,
@@ -660,10 +660,12 @@ async function handleRandomDrink() {
     syncLoadMoreButton();
 
     try {
-        const { notFound, data: randomDrink } = await fetchDrinksJson('/api/drinks/random');
-        if (notFound) {
-            throw new Error('Could not fetch random drink.');
+        const response = await fetch('/api/drinks/random');
+        if (!response.ok) {
+            const message = await extractErrorMessage(response, 'Could not fetch random drink.');
+            throw new Error(message);
         }
+        const randomDrink = await response.json();
         if (operation !== resultOperation) return;
 
         setRandomErrorMessage(null);
