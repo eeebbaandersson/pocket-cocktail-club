@@ -62,21 +62,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const savedScrollY = !hasUrlCategory && restoredFilterState ? consumeSavedScrollPosition() : null;
     syncPanelControlsFromState();
 
-    const restoreResult = await restorePaginatedDrinks({
-        targetPage: restoredFilterState ? restoredLoadedPage : 0,
-        applyUrlCategory: true
-    });
-
-    if (restoreResult.ok) {
-        if (savedScrollY !== null) {
-            requestAnimationFrame(() => {
-                window.scrollTo({ top: savedScrollY, left: 0, behavior: 'instant' });
-            });
-        } else if (restoredFilterState && activeQuery.type !== 'all') {
-            scrollToResults();
-        }
-    }
-
     if (searchInput) {
         searchInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') handleSearch();
@@ -192,6 +177,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         backToTopBtn.addEventListener('click', () => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
+    }
+
+    const restoreResult = await restorePaginatedDrinks({
+        targetPage: restoredFilterState ? restoredLoadedPage : 0,
+        applyUrlCategory: true
+    });
+
+    if (restoreResult.ok) {
+        if (savedScrollY !== null) {
+            requestAnimationFrame(() => {
+                window.scrollTo({ top: savedScrollY, left: 0, behavior: 'instant' });
+            });
+        } else if (restoredFilterState && activeQuery.type !== 'all') {
+            scrollToResults();
+        }
     }
 });
 
@@ -471,6 +471,7 @@ async function restorePaginatedDrinks({ targetPage = 0, applyUrlCategory = false
 
             if (operation !== resultOperation) return { ok: false };
             if (!next.ok) {
+                hasFilterError = false;
                 currentPage = lastLoadedPage;
                 hasNextPage = currentDisplayedDrinks.length < totalElements;
                 return { ok: true };
