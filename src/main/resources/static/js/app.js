@@ -1,7 +1,22 @@
+import { escapeHtml } from './drinkHelpers.js';
+import {
+    saveScrollPosition,
+    clearSavedScrollPosition,
+    consumeSavedScrollPosition,
+    saveFilterState,
+    restoreFilterState,
+    saveRecipeNavList
+} from './storageState.js';
+import { buildEndpointUrl, fetchDrinksJson } from './drinkApi.js';
+import {
+    renderDrinkGrid,
+    setRandomErrorMessage,
+    ensureLoadMoreButton,
+    updateLoadMoreButton,
+    scrollToResults
+} from './drinkGrid.js';
+
 const PAGE_SIZE = 20;
-const NAV_LIST_STORAGE_KEY = 'pcc_recipe_nav_list';
-const FILTER_STATE_STORAGE_KEY = 'pcc_filter_state';
-const SCROLL_STATE_STORAGE_KEY = 'pcc_scroll_y';
 
 if ('scrollRestoration' in window.history) {
     window.history.scrollRestoration = 'manual';
@@ -33,6 +48,15 @@ let activeQuery = {
     spiritForward: null
 };
 
+function syncLoadMoreButton() {
+    updateLoadMoreButton({ hasNextPage, isLoadingPage });
+}
+
+function getCurrentSortValue() {
+    const sortSelect = document.getElementById('sortSelect');
+    return sortSelect ? sortSelect.value : 'name-asc';
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
     const searchInput = document.getElementById('searchInput');
     const searchBtn = document.querySelector('.search-submit-btn');
@@ -57,8 +81,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     syncShowMatchesDefaultState();
 
     const hasUrlCategory = Boolean(getCategoryFromUrl());
-    const { restored: restoredFilterState, loadedPage: restoredLoadedPage } = !hasUrlCategory
-        ? restoreFilterState() : { restored: false, loadedPage: 0 };
+    const restored = !hasUrlCategory ? restoreFilterState() : null;
+    const restoredFilterState = Boolean(restored);
+    const restoredLoadedPage = restored ? restored.loadedPage : 0;
+
+    if (restored) {
+        applyRestoredFilterState(restored.state);
+    }
+
     const savedScrollY = !hasUrlCategory && restoredFilterState ? consumeSavedScrollPosition() : null;
     syncPanelControlsFromState();
 
@@ -195,91 +225,42 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 });
 
-/* --- SCROLL & FILTER STATE (SESSION STORAGE) --- */
+/* --- FILTER STATE ADAPTER --- */
 
-function saveScrollPosition() {
-    try {
-        sessionStorage.setItem(SCROLL_STATE_STORAGE_KEY, String(window.scrollY));
-    } catch {
-        // Ignorera storage-fel
-    }
-}
-
-function clearSavedScrollPosition() {
-    try {
-        sessionStorage.removeItem(SCROLL_STATE_STORAGE_KEY);
-    } catch {
-        // Ignorera storage-fel
-    }
-}
-
-function consumeSavedScrollPosition() {
-    try {
-        const raw = sessionStorage.getItem(SCROLL_STATE_STORAGE_KEY);
-        if (raw === null) return null;
-        sessionStorage.removeItem(SCROLL_STATE_STORAGE_KEY);
-        const y = Number(raw);
-        return Number.isFinite(y) && y > 0 ? y : null;
-    } catch {
-        return null;
-    }
-}
-
-function saveFilterState() {
-    const sortSelect = document.getElementById('sortSelect');
+function buildFilterStatePayload() {
     const searchInput = document.getElementById('searchInput');
 
-    const state = {
+    return {
         activeQuery,
         currentResultsTitle,
-        sortValue: sortSelect ? sortSelect.value : 'name-asc',
+        sortValue: getCurrentSortValue(),
         searchValue: searchInput ? searchInput.value : '',
         spirit: currentSelectedSpirit,
         sweetness: currentSweetnessValue,
         spiritForward: currentSpiritForwardValue,
         loadedPage: activeQuery.type === 'random' ? 0 : currentPage
     };
-
-    try {
-        sessionStorage.setItem(FILTER_STATE_STORAGE_KEY, JSON.stringify(state));
-    } catch {
-        // Ignorera storage-fel
-    }
 }
 
-function restoreFilterState() {
-    try {
-        const raw = sessionStorage.getItem(FILTER_STATE_STORAGE_KEY);
-        if (!raw) return { restored: false, loadedPage: 0 };
+function persistFilterState() {
+    saveFilterState(buildFilterStatePayload());
+}
 
-        const state = JSON.parse(raw);
-        if (!state || typeof state !== 'object' || !state.activeQuery) {
-            return { restored: false, loadedPage: 0 };
-        }
+function applyRestoredFilterState(state) {
+    activeQuery = state.activeQuery;
+    currentResultsTitle = state.currentResultsTitle || 'Recipes';
+    currentSelectedSpirit = state.spirit ?? null;
+    currentSweetnessValue = state.sweetness ?? null;
+    currentSpiritForwardValue = state.spiritForward ?? null;
 
-        activeQuery = state.activeQuery;
-        currentResultsTitle = state.currentResultsTitle || 'Recipes';
-        currentSelectedSpirit = state.spirit ?? null;
-        currentSweetnessValue = state.sweetness ?? null;
-        currentSpiritForwardValue = state.spiritForward ?? null;
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput && typeof state.searchValue === 'string') {
+        searchInput.value = state.searchValue;
+    }
 
-        const searchInput = document.getElementById('searchInput');
-        if (searchInput && typeof state.searchValue === 'string') {
-            searchInput.value = state.searchValue;
-        }
-
-        const sortSelect = document.getElementById('sortSelect');
-        if (sortSelect && state.sortValue) {
-            sortSelect.value = state.sortValue;
-        }
-
-        const loadedPage = activeQuery.type === 'random'
-            ? 0
-            : (Number.isInteger(state.loadedPage) && state.loadedPage >= 0 ? state.loadedPage : 0);
-
-        return { restored: true, loadedPage };
-    } catch {
-        return { restored: false, loadedPage: 0 };
+    const sortSelect = document.getElementById('sortSelect');
+    if (sortSelect && state.sortValue) {
+        sortSelect.value = state.sortValue;
     }
 }
 
@@ -317,29 +298,6 @@ function syncPanelControlsFromState() {
     }
 }
 
-/* --- API & PAGINERING --- */
-
-function getSortParams() {
-    const sortSelect = document.getElementById('sortSelect');
-    const value = sortSelect ? sortSelect.value : 'name-asc';
-
-    switch (value) {
-        case 'name-desc':
-            return { sortBy: 'name', direction: 'desc' };
-        case 'sweetness-asc':
-            return { sortBy: 'sweetnessScore', direction: 'asc' };
-        case 'sweetness-desc':
-            return { sortBy: 'sweetnessScore', direction: 'desc' };
-        case 'spirit-forward-asc':
-            return { sortBy: 'spiritForwardScore', direction: 'asc' };
-        case 'spirit-forward-desc':
-            return { sortBy: 'spiritForwardScore', direction: 'desc' };
-        case 'name-asc':
-        default:
-            return { sortBy: 'name', direction: 'asc' };
-    }
-}
-
 function getPanelFilterSpec() {
     const hasSpirit = Boolean(currentSelectedSpirit);
     const hasSweetness = currentSweetnessValue !== null;
@@ -364,75 +322,38 @@ function getPanelFilterSpec() {
     };
 }
 
-function toSafeImageUrl(url) {
-    if (typeof url !== 'string') return null;
-    const trimmed = url.trim();
-    if (!trimmed) return null;
-    if (/^(https?:\/\/|\/|\.\/|\.\.\/|assets\/)/i.test(trimmed)) {
-        return trimmed;
-    }
-    return null;
+/* --- PAGINERING & DATAHÄMTNING --- */
+
+function renderCurrentGrid({ reset = true, appendFromIndex = 0 } = {}) {
+    renderDrinkGrid(currentDisplayedDrinks, currentResultsTitle, {
+        reset,
+        appendFromIndex,
+        totalElements,
+        onCardClick: handleCardClick
+    });
 }
 
-function buildEndpointUrl(page, size = PAGE_SIZE, query = activeQuery) {
-    const { sortBy, direction } = getSortParams();
-    const params = new URLSearchParams({
-        page: String(page),
-        size: String(size),
-        sortBy,
-        direction
-    });
+function handleCardClick(drink) {
+    if (isLoadingPage) return;
 
-    if (query.type === 'search' && query.value) {
-        params.set('name', query.value);
-        return `/api/drinks?${params.toString()}`;
+    persistFilterState();
+    saveRecipeNavList(currentDisplayedDrinks);
+    saveScrollPosition();
+
+    if (drink?.id != null) {
+        window.location.href = `recipeDetail.html?id=${encodeURIComponent(drink.id)}`;
+        return;
     }
 
-    if (query.type === 'ingredient' && query.value) {
-        return `/api/drinks/ingredient/${encodeURIComponent(query.value)}?${params.toString()}`;
+    if (drink?.name) {
+        window.location.href = `recipeDetail.html?name=${encodeURIComponent(drink.name)}`;
     }
-
-    if (query.type === 'ingredients' && Array.isArray(query.names) && query.names.length > 0) {
-        query.names.forEach(name => params.append('names', name));
-        return `/api/drinks/search/ingredients?${params.toString()}`;
-    }
-
-    if (query.type === 'category' && query.value) {
-        return `/api/drinks/category/${encodeURIComponent(query.value)}?${params.toString()}`;
-    }
-
-    if (query.type === 'spirit' && query.spirit) {
-        return `/api/drinks/ingredient/${encodeURIComponent(query.spirit)}?${params.toString()}`;
-    }
-
-    if (query.type === 'spirit-forward' && query.spiritForward !== null) {
-        params.set('spiritForwardScore', String(query.spiritForward));
-        return `/api/drinks/spirit-forward?${params.toString()}`;
-    }
-
-    if (query.type === 'combined') {
-        if (query.spirit) params.set('spirit', query.spirit);
-        if (query.sweetness !== null && query.sweetness !== undefined) {
-            params.set('sweetness', String(query.sweetness));
-        }
-        if (query.spiritForward !== null && query.spiritForward !== undefined) {
-            params.set('spiritForwardScore', String(query.spiritForward));
-        }
-        return `/api/drinks/filter/combined?${params.toString()}`;
-    }
-
-    if (query.type === 'terms' && Array.isArray(query.terms) && query.terms.length > 0) {
-        query.terms.forEach(term => params.append('terms', term));
-        return `/api/drinks/search/terms?${params.toString()}`;
-    }
-
-    return `/api/drinks?${params.toString()}`;
 }
 
 async function restorePaginatedDrinks({ targetPage = 0, applyUrlCategory = false } = {}) {
     const operation = ++resultOperation;
     isLoadingPage = true;
-    updateLoadMoreButton();
+    syncLoadMoreButton();
 
     let lastLoadedPage = 0;
 
@@ -483,12 +404,12 @@ async function restorePaginatedDrinks({ targetPage = 0, applyUrlCategory = false
 
         currentPage = lastLoadedPage;
         hasNextPage = currentDisplayedDrinks.length < totalElements;
-        saveFilterState();
+        persistFilterState();
         return { ok: true };
     } finally {
         if (operation === resultOperation) {
             isLoadingPage = false;
-            updateLoadMoreButton();
+            syncLoadMoreButton();
         }
     }
 }
@@ -517,7 +438,7 @@ async function fetchDrinksPage({
     const op = operation ?? ++resultOperation;
     if (manageLoadingState) {
         isLoadingPage = true;
-        updateLoadMoreButton();
+        syncLoadMoreButton();
     }
 
     const grid = document.getElementById('drinkDisplay');
@@ -530,19 +451,12 @@ async function fetchDrinksPage({
                 throw new Error('The previously selected random recipe could not be restored.');
             }
 
-            const response = await fetch(`/api/drinks/${encodeURIComponent(randomId)}`);
-            if (response.status === 404) {
+            const { notFound, data: drink } = await fetchDrinksJson(
+                `/api/drinks/${encodeURIComponent(randomId)}`
+            );
+            if (notFound) {
                 throw new Error('The previously selected random recipe is no longer available.');
             }
-            if (!response.ok) {
-                const message = await extractErrorMessage(
-                    response,
-                    'Could not restore the random recipe.'
-                );
-                throw new Error(message);
-            }
-
-            const drink = await response.json();
             if (op !== resultOperation) return { ok: false, isRandom: true };
 
             currentPage = 0;
@@ -551,40 +465,37 @@ async function fetchDrinksPage({
             currentDisplayedDrinks = [drink];
             currentResultsTitle = `Result: ${drink.name}`;
             hasFilterError = false;
-            renderDrinkGrid(currentDisplayedDrinks, currentResultsTitle, { reset: true });
-            saveFilterState();
+            renderCurrentGrid({ reset: true });
+            persistFilterState();
             if (scroll) scrollToResults();
             return { ok: true, page: 0, pageItems: [drink], isRandom: true };
         }
 
-        const url = buildEndpointUrl(page, size, activeQuery);
-        const response = await fetch(url);
-        if (!response.ok) {
-            const message = await extractErrorMessage(
-                response,
-                'Could not fetch drink recipes. Please try again later.'
-            );
-            throw new Error(message);
-        }
-
-        const data = await response.json();
+        const url = buildEndpointUrl({
+            page,
+            size,
+            query: activeQuery,
+            sortValue: getCurrentSortValue(),
+            pageSize: PAGE_SIZE
+        });
+        const { data } = await fetchDrinksJson(url);
         if (op !== resultOperation) return { ok: false, isRandom: false };
 
-        const pageItems = Array.isArray(data.content) ? data.content : [];
-        totalElements = typeof data.totalElements === 'number' ? data.totalElements : pageItems.length;
+        const pageItems = Array.isArray(data?.content) ? data.content : [];
+        totalElements = typeof data?.totalElements === 'number' ? data.totalElements : pageItems.length;
 
         const appendFromIndex = reset ? 0 : currentDisplayedDrinks.length;
         currentDisplayedDrinks = reset
             ? [...pageItems]
             : [...currentDisplayedDrinks, ...pageItems];
 
-        const resolvedPage = typeof data.page === 'number' ? data.page : page;
+        const resolvedPage = typeof data?.page === 'number' ? data.page : page;
         currentPage = resolvedPage;
         hasNextPage = currentDisplayedDrinks.length < totalElements;
 
         hasFilterError = false;
-        renderDrinkGrid(currentDisplayedDrinks, currentResultsTitle, { appendFromIndex, reset });
-        saveFilterState();
+        renderCurrentGrid({ reset, appendFromIndex });
+        persistFilterState();
 
         if (scroll) scrollToResults();
         return { ok: true, page: resolvedPage, pageItems, isRandom: false };
@@ -605,10 +516,12 @@ async function fetchDrinksPage({
     } finally {
         if (manageLoadingState && op === resultOperation) {
             isLoadingPage = false;
-            updateLoadMoreButton();
+            syncLoadMoreButton();
         }
     }
 }
+
+/* --- MATCH COUNT --- */
 
 function cancelMatchCountUpdate() {
     clearTimeout(matchCountTimer);
@@ -649,14 +562,17 @@ function scheduleMatchCountUpdate() {
         matchCountAbortController = controller;
 
         try {
-            const url = buildEndpointUrl(0, 1, spec);
-            const response = await fetch(url, { signal: controller.signal });
-            if (!response.ok) return;
+            const url = buildEndpointUrl({
+                page: 0,
+                size: 1,
+                query: spec,
+                sortValue: getCurrentSortValue(),
+                pageSize: PAGE_SIZE
+            });
+            const { notFound, data } = await fetchDrinksJson(url, { signal: controller.signal });
+            if (notFound || operation !== matchCountOperation) return;
 
-            const data = await response.json();
-            if (operation !== matchCountOperation) return;
-
-            const count = typeof data.totalElements === 'number' ? data.totalElements : 0;
+            const count = typeof data?.totalElements === 'number' ? data.totalElements : 0;
             if (count > 0) {
                 showResultButton.innerText = `Show Matches (${count})`;
                 showResultButton.disabled = false;
@@ -741,15 +657,13 @@ async function handleResetFilter() {
 async function handleRandomDrink() {
     const operation = ++resultOperation;
     isLoadingPage = true;
-    updateLoadMoreButton();
+    syncLoadMoreButton();
 
     try {
-        const res = await fetch('/api/drinks/random');
-        if (!res.ok) {
-            const message = await extractErrorMessage(res, 'Could not fetch random drink.');
-            throw new Error(message);
+        const { notFound, data: randomDrink } = await fetchDrinksJson('/api/drinks/random');
+        if (notFound) {
+            throw new Error('Could not fetch random drink.');
         }
-        const randomDrink = await res.json();
         if (operation !== resultOperation) return;
 
         setRandomErrorMessage(null);
@@ -767,8 +681,8 @@ async function handleRandomDrink() {
         currentResultsTitle = `Result: ${randomDrink.name}`;
 
         clearSavedScrollPosition();
-        renderDrinkGrid(currentDisplayedDrinks, currentResultsTitle, { reset: true });
-        saveFilterState();
+        renderCurrentGrid({ reset: true });
+        persistFilterState();
         scrollToResults();
     } catch (err) {
         console.error(err);
@@ -777,33 +691,12 @@ async function handleRandomDrink() {
     } finally {
         if (operation === resultOperation) {
             isLoadingPage = false;
-            updateLoadMoreButton();
+            syncLoadMoreButton();
         }
     }
 }
 
-/* --- PRESENTATION & RENDERING --- */
-
-function setRandomErrorMessage(message) {
-    const grid = document.getElementById('drinkDisplay');
-    if (!grid || !grid.parentElement) return;
-
-    let errorEl = document.getElementById('randomErrorMsg');
-    if (!message) {
-        if (errorEl) errorEl.remove();
-        return;
-    }
-
-    if (!errorEl) {
-        errorEl = document.createElement('p');
-        errorEl.id = 'randomErrorMsg';
-        errorEl.className = 'error-msg random-error-msg';
-        errorEl.setAttribute('role', 'status');
-        grid.parentElement.insertBefore(errorEl, grid);
-    }
-
-    errorEl.textContent = message;
-}
+/* --- KATEGORIER --- */
 
 function clearCategorySelection() {
     document.querySelectorAll('.category-chip.active')
@@ -818,117 +711,6 @@ function buildFilterTitle() {
     return parts.length > 0 ? parts.join(' • ') : 'Recipes';
 }
 
-function renderDrinkGrid(drinks, title, { reset = true, appendFromIndex = 0 } = {}) {
-    const grid = document.getElementById('drinkDisplay');
-    const resultsText = document.getElementById('resultsText');
-    if (!grid) return;
-
-    if (resultsText) {
-        resultsText.textContent = totalElements > drinks.length
-            ? `${title} (${drinks.length} of ${totalElements})`
-            : `${title} (${totalElements})`;
-    }
-
-    if (reset) {
-        grid.innerHTML = '';
-    }
-
-    if (drinks.length === 0) {
-        grid.innerHTML = '<p class="no-results">No recipes found for your search.</p>';
-        return;
-    }
-
-    const itemsToRender = reset ? drinks : drinks.slice(appendFromIndex);
-    itemsToRender.forEach(drink => {
-        const card = document.createElement('article');
-        card.className = 'recipe-card';
-
-        const categoriesHtml = drink.categories && drink.categories.length > 0
-            ? drink.categories.map(cat => `<span class="category-badge">${escapeHtml(cat)}</span>`).join('')
-            : `<span class="category-badge" style="visibility: hidden;">&nbsp;</span>`;
-
-        const sortedIngredients = getSortedIngredients(drink.ingredients);
-        const ingredientsFormatted = sortedIngredients.length > 0
-            ? sortedIngredients.map(ing => ing.name).join(' \u2011 ')
-            : '';
-
-        const safeImageUrl = toSafeImageUrl(drink.imageUrl);
-
-        card.innerHTML = `
-            <div class="card-media ${safeImageUrl ? '' : 'is-fallback'}">
-                ${safeImageUrl ? `
-                    <img
-                        src="${escapeHtml(safeImageUrl)}"
-                        alt="${escapeHtml(drink.name)}"
-                        class="card-img"
-                        loading="lazy"
-                        onerror="this.closest('.card-media').classList.add('is-fallback'); this.remove();"
-                    />
-                ` : ''}
-                <span class="card-media-placeholder" aria-hidden="true">IMG</span>
-            </div>
-            <div class="card-content">
-                <div class="card-top">
-                    <div class="category-placeholder" style="display: flex; gap: 6px; flex-wrap: wrap;">
-                        ${categoriesHtml}
-                    </div>
-                    <h3>${escapeHtml(drink.name)}</h3>
-                </div>
-                <p class="card-ingredients">${escapeHtml(ingredientsFormatted)}</p>
-                <div class="tag-row card-scores">
-                    <span class="sweetness-score">Sweetness: ${drink.sweetnessScore}</span>
-                    <span class="spirit-forward-score">Spirit forward: ${drink.spiritForwardScore}</span>
-                </div>
-            </div>
-        `;
-
-        card.addEventListener('click', () => {
-            if (isLoadingPage) return;
-
-            saveFilterState();
-            saveRecipeNavList(currentDisplayedDrinks);
-            saveScrollPosition();
-
-            if (drink?.id != null) {
-                window.location.href = `recipeDetail.html?id=${encodeURIComponent(drink.id)}`;
-                return;
-            }
-
-            if (drink?.name) {
-                window.location.href = `recipeDetail.html?name=${encodeURIComponent(drink.name)}`;
-            }
-        });
-
-        grid.append(card);
-    });
-}
-
-function ensureLoadMoreButton() {
-    let btn = document.getElementById('loadMoreBtn');
-    if (btn) return btn;
-
-    const grid = document.getElementById('drinkDisplay');
-    if (!grid || !grid.parentElement) return null;
-
-    btn = document.createElement('button');
-    btn.id = 'loadMoreBtn';
-    btn.type = 'button';
-    btn.className = 'load-more-btn';
-    btn.textContent = 'Discover more';
-    btn.style.display = 'none';
-    grid.parentElement.appendChild(btn);
-    return btn;
-}
-
-function updateLoadMoreButton() {
-    const btn = document.getElementById('loadMoreBtn');
-    if (!btn) return;
-
-    btn.style.display = hasNextPage ? '' : 'none';
-    btn.disabled = isLoadingPage || !hasNextPage;
-    btn.textContent = isLoadingPage ? 'Loading...' : 'Discover more';
-}
-
 function getCategoryFromUrl() {
     const params = new URLSearchParams(window.location.search);
     const categoryParam = params.get('category');
@@ -941,114 +723,4 @@ function activateCategoryChip(categoryName) {
         const chipValue = (chip.dataset.category || chip.textContent).trim().toLowerCase();
         chip.classList.toggle('active', chipValue === target);
     });
-}
-
-/* --- HELPERS --- */
-
-function slugifyDrinkName(name) {
-    if (typeof name !== 'string') return '';
-    return name
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-}
-
-function saveRecipeNavList(drinks) {
-    const items = drinks
-        .filter(d => d && (d.id != null || d.name))
-        .map(d => ({
-            id: d.id ?? null,
-            name: d.name ?? '',
-            slug: slugifyDrinkName(d.name)
-        }));
-    try {
-        sessionStorage.setItem(NAV_LIST_STORAGE_KEY, JSON.stringify(items));
-    } catch {
-        // Continue to the recipe if storage is unavailable.
-    }
-}
-
-function getIngredientSortRank(ing) {
-    const name = (ing?.name || '').toLowerCase().trim();
-    const qty = Number(ing?.quantity) || 0;
-    const isAlcoholic = Boolean(
-        ing?.isAlcoholic ?? ing?.is_alcoholic ?? ing?.alcoholic
-    );
-
-    if (name.includes('bitter') || name.includes('blossom water')) return 6;
-
-    if (
-        name.includes('soda') ||
-        name.includes('ginger beer') ||
-        name.includes('ginger ale') ||
-        name.includes('cola')
-    ) {
-        return 5;
-    }
-
-    if (
-        name.includes('egg') ||
-        name.includes('cream') ||
-        name.includes('mint') ||
-        name.includes('basil') ||
-        name.includes('cucumber')
-    ) {
-        return 4;
-    }
-
-    if (name.includes('juice') || name.includes('syrup')) return 3;
-
-    const isBaseSpirit =
-        /\bgin\b/.test(name) ||
-        name.includes('rum') ||
-        name.includes('tequila') ||
-        name.includes('vodka') ||
-        name.includes('bourbon') ||
-        name.includes('whiskey') ||
-        name.includes('whisky') ||
-        name.includes('liqueur 43') ||
-        name.includes('amaretto') ||
-        name.includes('limoncello');
-
-    if (isBaseSpirit && qty >= 25) return 1;
-
-    if (isAlcoholic || isBaseSpirit) return 2;
-
-    return 4;
-}
-
-function getSortedIngredients(ingredients) {
-    if (!Array.isArray(ingredients)) return [];
-    return [...ingredients].sort((a, b) => {
-        const rankDiff = getIngredientSortRank(a) - getIngredientSortRank(b);
-        if (rankDiff !== 0) return rankDiff;
-        return (Number(b?.quantity) || 0) - (Number(a?.quantity) || 0);
-    });
-}
-
-function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text ?? '';
-    return div.innerHTML;
-}
-
-async function extractErrorMessage(response, fallbackMessage) {
-    try {
-        const errorBody = await response.json();
-        if (errorBody && typeof errorBody.message === 'string' && errorBody.message.trim()) {
-            return errorBody.message;
-        }
-    } catch {
-        // Ignorera ogiltig JSON
-    }
-    return fallbackMessage;
-}
-
-function scrollToResults() {
-    const mainContent = document.querySelector('.main-content');
-    if (mainContent) {
-        mainContent.scrollIntoView({ behavior: 'smooth' });
-    }
 }
