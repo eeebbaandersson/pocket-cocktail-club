@@ -57,11 +57,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     syncShowMatchesDefaultState();
 
     const hasUrlCategory = Boolean(getCategoryFromUrl());
-    const restoredFilterState = !hasUrlCategory && restoreFilterState();
+    const { restored: restoredFilterState, loadedPage: restoredLoadedPage } = !hasUrlCategory
+        ? restoreFilterState() : { restored: false, loadedPage: 0 };
     const savedScrollY = !hasUrlCategory && restoredFilterState ? consumeSavedScrollPosition() : null;
     syncPanelControlsFromState();
 
-    await fetchDrinksPage({ reset: true, page: 0, applyUrlCategory: true });
+    const initialSize = restoredFilterState && restoredLoadedPage > 0
+        ? (restoredLoadedPage + 1) * PAGE_SIZE
+        : PAGE_SIZE;
+
+    await fetchDrinksPage({
+        reset: true,
+        page: 0,
+        size: initialSize,
+        applyUrlCategory: true
+    });
 
     if (savedScrollY !== null) {
         requestAnimationFrame(() => {
@@ -226,7 +236,8 @@ function saveFilterState() {
         searchValue: searchInput ? searchInput.value : '',
         spirit: currentSelectedSpirit,
         sweetness: currentSweetnessValue,
-        spiritForward: currentSpiritForwardValue
+        spiritForward: currentSpiritForwardValue,
+        loadedPage: currentPage
     };
 
     try {
@@ -239,10 +250,12 @@ function saveFilterState() {
 function restoreFilterState() {
     try {
         const raw = sessionStorage.getItem(FILTER_STATE_STORAGE_KEY);
-        if (!raw) return false;
+        if (!raw) return { restored: false, loadedPage: 0 };
 
         const state = JSON.parse(raw);
-        if (!state || typeof state !== 'object' || !state.activeQuery) return false;
+        if (!state || typeof state !== 'object' || !state.activeQuery) {
+            return { restored: false, loadedPage: 0 };
+        }
 
         activeQuery = state.activeQuery;
         currentResultsTitle = state.currentResultsTitle || 'Recipes';
@@ -260,9 +273,13 @@ function restoreFilterState() {
             sortSelect.value = state.sortValue;
         }
 
-        return true;
+        const loadedPage = Number.isInteger(state.loadedPage) && state.loadedPage >= 0
+            ? state.loadedPage
+            : 0;
+
+        return { restored: true, loadedPage };
     } catch {
-        return false;
+        return { restored: false, loadedPage: 0 };
     }
 }
 
@@ -412,7 +429,7 @@ function buildEndpointUrl(page, size = PAGE_SIZE, query = activeQuery) {
     return `/api/drinks?${params.toString()}`;
 }
 
-async function fetchDrinksPage({ reset = true, page = 0, scroll = false, applyUrlCategory = false } = {}) {
+async function fetchDrinksPage({ reset = true, page = 0, size = PAGE_SIZE, scroll = false, applyUrlCategory = false } = {}) {
     if (applyUrlCategory) {
         const urlCategory = getCategoryFromUrl();
         if (urlCategory) {
@@ -432,7 +449,39 @@ async function fetchDrinksPage({ reset = true, page = 0, scroll = false, applyUr
 
     const grid = document.getElementById('drinkDisplay');
     try {
-        const url = buildEndpointUrl(page, PAGE_SIZE, activeQuery);
+        if (activeQuery.type === 'random') {
+            const randomId = activeQuery.drinkId ?? activeQuery.value;
+            if (randomId == null || String(randomId).trim() === '') {
+                throw new Error('The previously selected random recipe could not be restored.');
+            }
+
+            const response = await fetch(`/api/drinks/${encodeURIComponent(randomId)}`);
+            if (response.status === 404) {
+                throw new Error('The previously selected random recipe is no longer available.');
+            }
+            if (!response.ok) {
+                const message = await extractErrorMessage(
+                    response,
+                    'Could not restore the random recipe.'
+                );
+                throw new Error(message);
+            }
+
+            const drink = await response.json();
+            if (operation !== resultOperation) return;
+
+            currentPage = 0;
+            totalElements = 1;
+            hasNextPage = false;
+            currentDisplayedDrinks = [drink];
+            currentResultsTitle = `Result: ${drink.name}`;
+            hasFilterError = false;
+            renderDrinkGrid(currentDisplayedDrinks, currentResultsTitle, { reset: true });
+            if (scroll) scrollToResults();
+            return;
+        }
+
+        const url = buildEndpointUrl(page, size, activeQuery);
         const response = await fetch(url);
         if (!response.ok) {
             const message = await extractErrorMessage(
@@ -446,14 +495,17 @@ async function fetchDrinksPage({ reset = true, page = 0, scroll = false, applyUr
         if (operation !== resultOperation) return;
 
         const pageItems = Array.isArray(data.content) ? data.content : [];
-        currentPage = typeof data.page === 'number' ? data.page : page;
         totalElements = typeof data.totalElements === 'number' ? data.totalElements : pageItems.length;
-        hasNextPage = Boolean(data.hasNext);
 
         const appendFromIndex = reset ? 0 : currentDisplayedDrinks.length;
         currentDisplayedDrinks = reset
             ? [...pageItems]
             : [...currentDisplayedDrinks, ...pageItems];
+
+        currentPage = size > PAGE_SIZE
+            ? Math.max(0, Math.floor((pageItems.length - 1) / PAGE_SIZE))
+            : (typeof data.page === 'number' ? data.page : page);
+        hasNextPage = currentDisplayedDrinks.length < totalElements;
 
         hasFilterError = false;
         renderDrinkGrid(currentDisplayedDrinks, currentResultsTitle, { appendFromIndex, reset });
@@ -609,20 +661,43 @@ async function handleResetFilter() {
 }
 
 async function handleRandomDrink() {
+    const operation = ++resultOperation;
+    isLoadingPage = true;
+    updateLoadMoreButton();
+
     try {
         const res = await fetch('/api/drinks/random');
         if (!res.ok) throw new Error('Could not fetch random drink.');
         const randomDrink = await res.json();
+        if (operation !== resultOperation) return;
 
         clearCategorySelection();
+        currentPage = 0;
         hasNextPage = false;
         currentDisplayedDrinks = [randomDrink];
         totalElements = 1;
-        renderDrinkGrid(currentDisplayedDrinks, `Result: ${randomDrink.name}`, { reset: true });
-        updateLoadMoreButton();
+        hasFilterError = false;
+
+        activeQuery = {
+            type: 'random',
+            drinkId: randomDrink?.id ?? null
+        };
+        currentResultsTitle = `Result: ${randomDrink.name}`;
+
+        clearSavedScrollPosition();
+        saveFilterState();
+        renderDrinkGrid(currentDisplayedDrinks, currentResultsTitle, { reset: true });
         scrollToResults();
     } catch (err) {
         console.error(err);
+        if (operation !== resultOperation) return;
+        hasFilterError = true;
+        hasNextPage = false;
+    } finally {
+        if (operation === resultOperation) {
+            isLoadingPage = false;
+            updateLoadMoreButton();
+        }
     }
 }
 
