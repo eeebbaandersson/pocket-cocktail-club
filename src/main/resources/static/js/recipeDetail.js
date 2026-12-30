@@ -1,8 +1,15 @@
+import {
+    toSafeImageUrl,
+    getSortedIngredients,
+    escapeHtml,
+    extractErrorMessage,
+    slugifyDrinkName
+} from './drinkHelpers.js';
+import { NAV_LIST_STORAGE_KEY } from './storageState.js';
+
 let currentMultiplier = 1;
 let currentDrinkData = null;
 let activeRecipeKeydownHandler = null;
-
-const NAV_LIST_STORAGE_KEY = 'pcc_recipe_nav_list';
 
 document.addEventListener('DOMContentLoaded', async () => {
     const params = new URLSearchParams(window.location.search);
@@ -196,112 +203,10 @@ function setupRecipeNavigation(currentDrink) {
     document.addEventListener('keydown', activeRecipeKeydownHandler);
 }
 
-function slugifyDrinkName(name) {
-    if (typeof name !== 'string') return '';
-    return name
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-}
-
 function renderNotFound(content, identifier) {
     if (content) {
         content.innerHTML = `<p class="error-msg">Recipe "${escapeHtml(identifier)}" was not found.</p>`;
     }
-}
-
-function getIngredientSortRank(ing) {
-    const name = (ing?.name || '').toLowerCase().trim();
-    const qty = Number(ing?.quantity) || 0;
-    const isAlcoholic = Boolean(
-        ing?.isAlcoholic ?? ing?.is_alcoholic ?? ing?.alcoholic
-    );
-
-    // 6. Bitters / aromdroppar
-    if (name.includes('bitter') || name.includes('blossom water')) return 6;
-
-    // 5. Kolsyra / topping
-    if (
-        name.includes('soda') ||
-        name.includes('ginger beer') ||
-        name.includes('ginger ale') ||
-        name.includes('cola')
-    ) {
-        return 5;
-    }
-
-    // 4. Textur / örter / grönt
-    if (
-        name.includes('egg') ||
-        name.includes('cream') ||
-        name.includes('mint') ||
-        name.includes('basil') ||
-        name.includes('cucumber')
-    ) {
-        return 4;
-    }
-
-    // 3. Syra och sötma (alltid EFTER bas/likör)
-    if (name.includes('juice') || name.includes('syrup')) return 3;
-
-    // 1. Bas-sprit
-    const isBaseSpirit =
-        /\bgin\b/.test(name) ||
-        name.includes('rum') ||
-        name.includes('tequila') ||
-        name.includes('vodka') ||
-        name.includes('bourbon') ||
-        name.includes('whiskey') ||
-        name.includes('whisky') ||
-        name.includes('liqueur 43') ||
-        name.includes('amaretto') ||
-        name.includes('limoncello');
-
-    if (isBaseSpirit && qty >= 25) return 1;
-
-    // 2. Övrig alkohol (vermouth, campari, cointreau, champagne, floatad sprit)
-    if (isAlcoholic || isBaseSpirit) return 2;
-
-    return 4;
-}
-
-function getSortedIngredients(ingredients) {
-    if (!Array.isArray(ingredients)) return [];
-    return [...ingredients].sort((a, b) => {
-        const rankDiff = getIngredientSortRank(a) - getIngredientSortRank(b);
-        if (rankDiff !== 0) return rankDiff;
-        return (Number(b?.quantity) || 0) - (Number(a?.quantity) || 0);
-    });
-}
-
-function toSafeImageUrl(url) {
-    if (typeof url !== 'string') return null;
-    const trimmed = url.trim();
-    if (!trimmed) return null;
-    if (/^(https?:\/\/|\/|\.\/|\.\.\/|assets\/)/i.test(trimmed)) {
-        return trimmed;
-    }
-    return null;
-}
-
-function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text ?? '';
-    return div.innerHTML;
-}
-
-async function extractErrorMessage(response, fallbackMessage) {
-    try {
-        const errorBody = await response.json();
-        if (errorBody && typeof errorBody.message === 'string' && errorBody.message.trim()) {
-            return errorBody.message;
-        }
-    } catch {
-        // Svaret var inte giltig JSON – använd fallback
-    }
-    return fallbackMessage;
 }
 
 function changeServings(amount) {
@@ -412,9 +317,9 @@ function renderFullRecipe(drink) {
     <div class="recipe-grid-layout">
         <div class="drink-counter-row">
             <div class="drink-counter">
-                <button type="button" id="decreaseBtn" class="counter-button" onclick="changeServings(-1)" ${currentMultiplier === 1 ? 'disabled' : ''}>-</button>
+                <button type="button" id="decreaseBtn" class="counter-button" ${currentMultiplier === 1 ? 'disabled' : ''}>-</button>
                 <span id="drinkCountText">${currentMultiplier} ${currentMultiplier === 1 ? 'Drink' : 'Drinks'}</span>
-                <button type="button" class="counter-button" onclick="changeServings(1)" aria-label="Increase servings">+</button>
+                <button type="button" id="increaseBtn" class="counter-button" aria-label="Increase servings">+</button>
             </div>
         </div>
 
@@ -439,4 +344,7 @@ function renderFullRecipe(drink) {
         </div>
     </div>
 `;
+
+    document.getElementById('decreaseBtn')?.addEventListener('click', () => changeServings(-1));
+    document.getElementById('increaseBtn')?.addEventListener('click', () => changeServings(1));
 }
