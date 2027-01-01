@@ -55,8 +55,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             ingredients: getSortedIngredients(drink?.ingredients)
         };
         renderFullRecipe(currentDrinkData);
-        renderRelatedPlaceholders();
         setupRecipeNavigation(currentDrinkData);
+        renderRelatedPlaceholders();
+        await loadRelatedRecipes(currentDrinkData?.id);
     } catch (error) {
         console.error('Error loading recipe detail:', error);
         if (content) {
@@ -133,6 +134,125 @@ async function loadDrink({ rawId, rawName, rawSlug }) {
     }
 
     return null;
+}
+
+async function loadRelatedRecipes(drinkId, limit = 4) {
+    const section = document.getElementById('relatedRecipesSection');
+    const grid = document.getElementById('relatedDrinksGrid');
+    if (!section || !grid) return;
+
+    if (drinkId == null) {
+        section.style.display = 'none';
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `/api/drinks/${encodeURIComponent(drinkId)}/related?limit=${encodeURIComponent(limit)}`
+        );
+
+        if (response.status === 404) {
+            section.style.display = 'none';
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error(await extractErrorMessage(response, 'Could not load related recipes.'));
+        }
+
+        const data = await response.json();
+        const related = Array.isArray(data)
+            ? data.filter(item => item && String(item.id) !== String(drinkId)).slice(0, limit)
+            : [];
+
+        if (related.length === 0) {
+            section.style.display = 'none';
+            return;
+        }
+
+        renderRelatedDrinks(related);
+        section.style.display = '';
+    } catch (error) {
+        console.error('Error loading related recipes:', error);
+        section.style.display = 'none';
+    }
+}
+
+function renderRelatedDrinks(drinks) {
+    const grid = document.getElementById('relatedDrinksGrid');
+    if (!grid) return;
+
+    grid.innerHTML = drinks.map(drink => {
+        const id = drink?.id;
+        const name = drink?.name || '';
+        const categories = Array.isArray(drink?.categories) ? drink.categories : [];
+        const sortedIngredients = getSortedIngredients(drink?.ingredients);
+        const ingredientSummary = sortedIngredients
+            .map(ing => ing?.name)
+            .filter(Boolean)
+            .slice(0, 4)
+            .join(' - ');
+        const safeImageUrl = toSafeImageUrl(drink?.imageUrl);
+        const sweetness = drink?.sweetnessScore ?? '';
+        const spiritForward = drink?.spiritForwardScore ?? '';
+
+        return `
+            <article
+                class="recipe-card related-recipe-card"
+                tabindex="0"
+                role="link"
+                data-drink-id="${escapeHtml(id ?? '')}"
+                data-drink-name="${escapeHtml(name)}"
+            >
+                <div class="card-media ${safeImageUrl ? '' : 'is-fallback'}">
+                    ${safeImageUrl ? `
+                        <img
+                            src="${escapeHtml(safeImageUrl)}"
+                            alt="${escapeHtml(name)}"
+                            class="card-img"
+                            onerror="this.closest('.card-media').classList.add('is-fallback'); this.remove();"
+                        />
+                    ` : ''}
+                    <span class="card-media-placeholder" aria-hidden="true">IMG</span>
+                </div>
+                <div class="card-content">
+                    <div class="card-top">
+                        <div class="category-placeholder" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                            ${categories.map(cat => `
+                                <span class="category-badge">${escapeHtml(cat)}</span>
+                            `).join('')}
+                        </div>
+                        <h3>${escapeHtml(name)}</h3>
+                    </div>
+                    <p class="card-ingredients">${escapeHtml(ingredientSummary)}</p>
+                    <div class="tag-row card-scores">
+                        <span class="sweetness-score">Sweetness: ${escapeHtml(sweetness)}</span>
+                        <span class="spirit-forward-score">Spirit Forward: ${escapeHtml(spiritForward)}</span>
+                    </div>
+                </div>
+            </article>
+        `;
+    }).join('');
+
+    grid.querySelectorAll('.related-recipe-card').forEach(card => {
+        const go = () => {
+            const targetId = card.dataset.drinkId;
+            const targetName = card.dataset.drinkName;
+            if (targetId) {
+                window.location.href = `recipeDetail.html?id=${encodeURIComponent(targetId)}`;
+            } else if (targetName) {
+                window.location.href = `recipeDetail.html?name=${encodeURIComponent(targetName)}`;
+            }
+        };
+
+        card.addEventListener('click', go);
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                go();
+            }
+        });
+    });
 }
 
 function getRecipeNavList() {
@@ -351,8 +471,13 @@ function renderFullRecipe(drink) {
 }
 
 function renderRelatedPlaceholders(count = 4) {
+    const section = document.getElementById('relatedRecipesSection');
     const grid = document.getElementById('relatedDrinksGrid');
     if (!grid) return;
+
+    if (section) {
+        section.style.display = '';
+    }
 
     grid.innerHTML = Array.from({ length: count }, () => `
         <article class="recipe-card is-placeholder" aria-hidden="true">

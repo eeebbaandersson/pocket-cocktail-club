@@ -34,13 +34,20 @@ public class DrinkController {
         if (name == null || name.isBlank()) {
             return ResponseEntity.badRequest().build();
         }
-
         return ResponseEntity.ok(drinkService.getDrinkByExactName(name));
     }
 
     @GetMapping("/{id}")
     public DrinkDTO getById(@PathVariable Integer id) {
         return drinkService.getById(id);
+    }
+
+    @GetMapping("/{id}/related")
+    public ResponseEntity<List<DrinkDTO>> getRelatedDrinks(
+            @PathVariable Integer id,
+            @RequestParam(defaultValue = "4") int limit
+    ) {
+        return ResponseEntity.ok(drinkService.getRelatedDrinks(id, limit));
     }
 
     @GetMapping("/category/{category}")
