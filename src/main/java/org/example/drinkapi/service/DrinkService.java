@@ -15,8 +15,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 public class DrinkService {
@@ -26,15 +29,19 @@ public class DrinkService {
     private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
             "name", "sweetnessScore", "spiritForwardScore", "id"
     );
+    private static final List<String> SPIRIT_FAMILIES = List.of(
+            "whiskey", "rum", "liqueur", "bitter", "tequila", "sparkling", "gin", "vodka"
+    );
 
     private final DrinkRepository drinkRepository;
     private final DrinkMapper drinkMapper;
+    private final Map<String, List<String>> expandedSpiritTermsByFamily;
 
     public DrinkService(DrinkRepository drinkRepository, DrinkMapper drinkMapper) {
         this.drinkRepository = drinkRepository;
         this.drinkMapper = drinkMapper;
+        this.expandedSpiritTermsByFamily = buildExpandedSpiritTermsMap();
     }
-
 
     public PageResponse<DrinkDTO> getDrinks(String name, int page, int size, String sortBy, String direction) {
         Pageable pageable = buildPageable(page, size, sortBy, direction);
@@ -53,7 +60,6 @@ public class DrinkService {
         return drinkRepository.findById(id)
                 .map(drinkMapper::convertToDTO)
                 .orElseThrow(() -> new DrinkNotFoundException("Recipe not found"));
-
     }
 
     public DrinkDTO getDrinkByExactName(String name) {
@@ -262,20 +268,162 @@ public class DrinkService {
                 .orElseThrow(() -> new DrinkNotFoundException("No drinks found"));
     }
 
+    @Transactional(readOnly = true)
+    public List<DrinkDTO> getRelatedDrinks(Integer id, int limit) {
+        if (id == null) {
+            throw new IllegalArgumentException("Drink id must not be null");
+        }
+
+        int safeLimit = (limit <= 0) ? 4 : Math.min(limit, 12);
+
+        Drink target = drinkRepository.findById(id)
+                .orElseThrow(() -> new DrinkNotFoundException("Recipe not found"));
+
+        SimilarityProfile targetProfile = SimilarityProfile.from(target, expandedSpiritTermsByFamily);
+        List<Drink> candidates = drinkRepository.findByIdNot(id);
+
+        Map<Integer, Integer> scoresById = new HashMap<>(candidates.size());
+        for (Drink candidate : candidates) {
+            SimilarityProfile candidateProfile = SimilarityProfile.from(candidate, expandedSpiritTermsByFamily);
+            scoresById.put(candidate.getId(), scoreSimilarity(targetProfile, candidateProfile));
+        }
+
+        return candidates.stream()
+                .sorted(Comparator
+                        .comparingInt((Drink candidate) -> scoresById.getOrDefault(candidate.getId(), 0)).reversed()
+                        .thenComparing(Drink::getName, Comparator.nullsLast(String::compareToIgnoreCase))
+                        .thenComparing(Drink::getId, Comparator.nullsLast(Integer::compareTo)))
+                .limit(safeLimit)
+                .map(drinkMapper::convertToDTO)
+                .toList();
+    }
+
+    private record SimilarityProfile(
+            Set<String> categories,
+            Set<String> ingredients,
+            Set<String> spiritFamilies,
+            Integer sweetnessScore,
+            Integer spiritForwardScore
+    ) {
+        static SimilarityProfile from(Drink drink, Map<String, List<String>> expandedSpiritTermsByFamily) {
+            Set<String> categories = extractCategoryNames(drink);
+            Set<String> ingredients = extractIngredientNames(drink);
+            Set<String> spiritFamilies = extractSpiritFamilies(ingredients, expandedSpiritTermsByFamily);
+            return new SimilarityProfile(
+                    categories,
+                    ingredients,
+                    spiritFamilies,
+                    drink.getSweetnessScore(),
+                    drink.getSpiritForwardScore()
+            );
+        }
+    }
+
+    private int scoreSimilarity(SimilarityProfile target, SimilarityProfile candidate) {
+        int score = 0;
+        score += countOverlap(target.categories(), candidate.categories()) * 30;
+        score += countOverlap(target.ingredients(), candidate.ingredients()) * 25;
+        score += countOverlap(target.spiritFamilies(), candidate.spiritFamilies()) * 35;
+        score += scoreProximity(target.sweetnessScore(), candidate.sweetnessScore(), 20, 4);
+        score += scoreProximity(target.spiritForwardScore(), candidate.spiritForwardScore(), 15, 4);
+        return score;
+    }
+
+    private int countOverlap(Set<String> left, Set<String> right) {
+        if (left.isEmpty() || right.isEmpty()) {
+            return 0;
+        }
+        int matches = 0;
+        for (String item : left) {
+            if (right.contains(item)) {
+                matches++;
+            }
+        }
+        return matches;
+    }
+
+    private int scoreProximity(Integer targetScore, Integer candidateScore, int maxPoints, int penaltyPerStep) {
+        if (targetScore == null || candidateScore == null) {
+            return 0;
+        }
+        int diff = Math.abs(targetScore - candidateScore);
+        return Math.max(0, maxPoints - diff * penaltyPerStep);
+    }
+
+    private static Set<String> extractCategoryNames(Drink drink) {
+        if (drink == null || drink.getCategories() == null) {
+            return Set.of();
+        }
+        return drink.getCategories().stream()
+                .filter(Objects::nonNull)
+                .map(c -> c.getName())
+                .filter(Objects::nonNull)
+                .map(name -> name.trim().toLowerCase(Locale.ROOT))
+                .filter(name -> !name.isEmpty())
+                .collect(Collectors.toSet());
+    }
+
+    private static Set<String> extractIngredientNames(Drink drink) {
+        if (drink == null || drink.getDrinkIngredients() == null) {
+            return Set.of();
+        }
+        return drink.getDrinkIngredients().stream()
+                .filter(Objects::nonNull)
+                .map(di -> di.getIngredient())
+                .filter(Objects::nonNull)
+                .map(ing -> ing.getName())
+                .filter(Objects::nonNull)
+                .map(name -> name.trim().toLowerCase(Locale.ROOT))
+                .filter(name -> !name.isEmpty())
+                .collect(Collectors.toSet());
+    }
+
+    private static Set<String> extractSpiritFamilies(
+            Set<String> ingredientNames,
+            Map<String, List<String>> expandedSpiritTermsByFamily) {
+        if (ingredientNames.isEmpty()) {
+            return Set.of();
+        }
+        Set<String> matched = new HashSet<>();
+        for (String family : SPIRIT_FAMILIES) {
+            List<String> expanded = expandedSpiritTermsByFamily.getOrDefault(family, List.of(family));
+            boolean hitsAny = ingredientNames.stream().anyMatch(ing ->
+                    expanded.stream().anyMatch(term ->
+                            Pattern.compile("(?<![\\p{L}\\p{M}\\p{N}_])"
+                                            + Pattern.quote(term)
+                                            + "(?![\\p{L}\\p{M}\\p{N}_])")
+                                    .matcher(ing)
+                                    .find())
+            );
+            if (hitsAny) {
+                matched.add(family);
+            }
+        }
+        return matched;
+    }
+
+    private Map<String, List<String>> buildExpandedSpiritTermsMap() {
+        Map<String, List<String>> map = new HashMap<>();
+        for (String family : SPIRIT_FAMILIES) {
+            map.put(family, expandSpiritTerms(family));
+        }
+        return Map.copyOf(map);
+    }
+
     private List<String> expandSpiritTerms(String spirit) {
-        String normalized = spirit.toLowerCase();
+        String normalized = spirit.toLowerCase(Locale.ROOT);
         List<String> searchTerms = new ArrayList<>();
 
         switch (normalized) {
             case "whiskey" -> searchTerms.addAll(Arrays.asList("whiskey", "bourbon", "rye", "scotch",
                     "rye whiskey", "scottish whiskey", "single malt scottish whiskey", "tennessee whiskey"
             ));
-            case "rum" -> searchTerms.addAll(Arrays.asList("white rum", "dark rum", "rum"));
             case "coffee" -> searchTerms.addAll(Arrays.asList("espresso", "cold-brew", "coffee"));
+            case "rum" -> searchTerms.addAll(Arrays.asList("white rum", "dark rum", "rum"));
             case "liqueur" -> searchTerms.addAll(Arrays.asList("liqueur", "liqueur 43", "amaretto", "limoncello", "crème de menthe", "kahlua", "cointreau"));
             case "bitter" -> searchTerms.addAll(Arrays.asList("aperol", "campari"));
             case "tequila" -> searchTerms.addAll(Arrays.asList("tequila", "tequila blanco", "reposado tequila", "tequila añejo"));
-            case  "sparkling" -> searchTerms.addAll(Arrays.asList("champagne", "prosecco"));
+            case "sparkling" -> searchTerms.addAll(Arrays.asList("champagne", "prosecco"));
             default -> searchTerms.add(normalized);
         }
 

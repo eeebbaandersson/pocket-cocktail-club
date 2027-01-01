@@ -112,4 +112,6 @@ public interface DrinkRepository extends JpaRepository<Drink, Integer>, JpaSpeci
             Integer spiritForwardScore,
             Pageable pageable
     );
+
+    List<Drink> findByIdNot(Integer id);
 }

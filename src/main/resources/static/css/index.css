@@ -803,6 +803,10 @@ body {
         max-width: 470px;
     }
 
+    .search-input-wrapper {
+        margin-top: 0.5rem;
+    }
+
     .hero-main-title {
         font-size: 5rem;
     }
@@ -816,6 +820,11 @@ body {
     .glass-inputField {
         font-size: 1.1rem;
         padding: 16px 64px 16px 50px;
+    }
+
+    .filter-buttons {
+        margin-bottom: 2rem;
+        gap: 12px;
     }
 
     .glass-button {
