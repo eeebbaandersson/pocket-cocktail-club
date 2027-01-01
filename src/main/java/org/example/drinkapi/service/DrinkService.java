@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -387,7 +388,12 @@ public class DrinkService {
         for (String family : SPIRIT_FAMILIES) {
             List<String> expanded = expandedSpiritTermsByFamily.getOrDefault(family, List.of(family));
             boolean hitsAny = ingredientNames.stream().anyMatch(ing ->
-                    expanded.stream().anyMatch(term -> ing.equals(term) || ing.contains(term))
+                    expanded.stream().anyMatch(term ->
+                            Pattern.compile("(?<![\\p{L}\\p{M}\\p{N}_])"
+                                            + Pattern.quote(term)
+                                            + "(?![\\p{L}\\p{M}\\p{N}_])")
+                                    .matcher(ing)
+                                    .find())
             );
             if (hitsAny) {
                 matched.add(family);
@@ -412,6 +418,7 @@ public class DrinkService {
             case "whiskey" -> searchTerms.addAll(Arrays.asList("whiskey", "bourbon", "rye", "scotch",
                     "rye whiskey", "scottish whiskey", "single malt scottish whiskey", "tennessee whiskey"
             ));
+            case "coffee" -> searchTerms.addAll(Arrays.asList("espresso", "cold-brew", "coffee"));
             case "rum" -> searchTerms.addAll(Arrays.asList("white rum", "dark rum", "rum"));
             case "liqueur" -> searchTerms.addAll(Arrays.asList("liqueur", "liqueur 43", "amaretto", "limoncello", "crème de menthe", "kahlua", "cointreau"));
             case "bitter" -> searchTerms.addAll(Arrays.asList("aperol", "campari"));
