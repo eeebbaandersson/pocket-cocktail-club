@@ -55,6 +55,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             ingredients: getSortedIngredients(drink?.ingredients)
         };
         renderFullRecipe(currentDrinkData);
+        renderRelatedPlaceholders();
         setupRecipeNavigation(currentDrinkData);
     } catch (error) {
         console.error('Error loading recipe detail:', error);
@@ -347,4 +348,30 @@ function renderFullRecipe(drink) {
 
     document.getElementById('decreaseBtn')?.addEventListener('click', () => changeServings(-1));
     document.getElementById('increaseBtn')?.addEventListener('click', () => changeServings(1));
+}
+
+function renderRelatedPlaceholders(count = 4) {
+    const grid = document.getElementById('relatedDrinksGrid');
+    if (!grid) return;
+
+    grid.innerHTML = Array.from({ length: count }, () => `
+        <article class="recipe-card is-placeholder" aria-hidden="true">
+            <div class="card-media is-fallback">
+                <span class="card-media-placeholder">IMG</span>
+            </div>
+            <div class="card-content">
+                <div class="card-top">
+                    <div class="category-placeholder" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                        <span class="category-badge skeleton-pill">&nbsp;</span>
+                    </div>
+                    <h3 class="skeleton-line"></h3>
+                </div>
+                <p class="card-ingredients skeleton-line skeleton-line--short"></p>
+                <div class="tag-row card-scores">
+                    <span class="sweetness-score skeleton-pill"></span>
+                    <span class="spirit-forward-score skeleton-pill"></span>
+                </div>
+            </div>
+        </article>
+    `).join('');
 }

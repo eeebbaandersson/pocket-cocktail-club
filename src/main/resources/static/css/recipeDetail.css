@@ -7,7 +7,6 @@
     --font-main: Inter, system-ui, -apple-system, sans-serif;
 }
 
-
 body {
     margin: 0;
     min-height: 100vh;
@@ -385,6 +384,155 @@ body {
     box-shadow: 0 0 15px rgba(255, 255, 255, 0.15);
 }
 
+/* --- RELATED RECIPES --- */
+
+.related-recipes {
+    width: 100%;
+    max-width: 600px;
+    margin-top: 28px;
+    padding: 0 16px;
+    box-sizing: border-box;
+}
+
+.related-recipes-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.related-recipes-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.related-drink-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    width: 100%;
+}
+
+.related-recipes .recipe-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--border-radius-card);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.related-recipes .card-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: linear-gradient(145deg, rgba(135, 206, 250, 0.14), rgba(15, 34, 54, 0.82));
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.related-recipes .card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.related-recipes .card-media-placeholder {
+    display: none;
+}
+
+.related-recipes .card-media.is-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.related-recipes .card-media.is-fallback .card-media-placeholder {
+    display: inline-block;
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.55);
+    border: 1px dashed rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    padding: 6px 12px;
+}
+
+.related-recipes .card-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 20px 20px;
+    flex: 1;
+}
+
+.related-recipes .card-top h3 {
+    margin: 8px 0 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.related-recipes .category-badge {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #87cefa;
+    background: rgba(98, 151, 189, 0.25);
+    border: 1px solid rgba(135, 206, 250, 0.35);
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+
+.related-recipes .card-ingredients {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.74);
+}
+
+.related-recipes .card-scores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.recipe-card.is-placeholder {
+    pointer-events: none;
+    opacity: 0.72;
+}
+
+.skeleton-line,
+.skeleton-pill {
+    display: inline-block;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.skeleton-line {
+    height: 18px;
+    width: 80%;
+}
+
+.skeleton-line--short {
+    height: 14px;
+    width: 60%;
+}
+
+.skeleton-pill {
+    height: 20px;
+    width: 72px;
+}
+
 .site-footer {
     width: 100%;
     margin-top: 2rem;
@@ -408,6 +556,12 @@ body {
 }
 
 /* --- DESKTOP/TABLET --- */
+@media screen and (min-width: 600px) {
+    .related-drink-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media screen and (min-width: 900px) {
     .recipePage-wrapper {
         padding: 40px 24px;
@@ -500,6 +654,24 @@ body {
     .back-btn {
         width: auto;
         margin-bottom: 0;
+    }
+
+    .related-recipes {
+        max-width: 1100px;
+        padding: 0;
+        margin-top: 32px;
+    }
+
+    .related-drink-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .related-recipes .recipe-card {
+        display: flex;
+        flex-direction: column;
+        grid-template-columns: none;
+        grid-template-rows: none;
     }
 }
 
